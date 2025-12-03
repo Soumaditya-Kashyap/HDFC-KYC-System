@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selfie Verification - HDFC Digital KYC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --hdfc-blue: #004c8f;
+            --hdfc-red: #ed1c24;
+            --hdfc-light: #f5f7fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--hdfc-blue) 0%, #002855 100%);
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+        
+        .progress-steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            flex: 1;
+            max-width: 120px;
+        }
+        
+        .step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 60%;
+            width: 80%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .step.completed:not(:last-child)::after {
+            background: #28a745;
+        }
+        
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .step.active .step-circle {
+            background: var(--hdfc-red);
+        }
+        
+        .step.completed .step-circle {
+            background: #28a745;
+        }
+        
+        .step-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        
+        .step.active .step-label,
+        .step.completed .step-label {
+            color: white;
+            font-weight: 600;
+        }
+        
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: var(--hdfc-blue);
+            padding: 1.5rem 2rem;
+            color: white;
+        }
+        
+        .card-header h3 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 2rem;
+        }
+        
+        .selfie-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 5px solid var(--hdfc-blue);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        #videoElement {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+        
+        #capturedImage {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+        
+        .face-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 3px dashed rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        .face-guide {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--hdfc-blue);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+        
+        .camera-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 3rem;
+        }
+        
+        .btn-capture {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--hdfc-red);
+            border: 5px solid white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-capture:hover {
+            transform: scale(1.1);
+        }
+        
+        .btn-capture i {
+            color: white;
+            font-size: 2rem;
+        }
+        
+        .btn-retake, .btn-confirm {
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .btn-retake {
+            background: #6c757d;
+            color: white;
+            border: none;
+        }
+        
+        .btn-confirm {
+            background: #28a745;
+            color: white;
+            border: none;
+        }
+        
+        .btn-retake:hover, .btn-confirm:hover {
+            transform: translateY(-2px);
+        }
+        
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid var(--hdfc-blue);
+            padding: 1rem;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 1.5rem;
+        }
+        
+        .info-box i {
+            color: var(--hdfc-blue);
+        }
+        
+        .tips-list {
+            background: var(--hdfc-light);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .tips-list h5 {
+            color: var(--hdfc-blue);
+            margin-bottom: 1rem;
+        }
+        
+        .tips-list ul {
+            margin: 0;
+            padding-left: 1.2rem;
+        }
+        
+        .tips-list li {
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+        
+        .face-match-result {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 15px;
+            display: none;
+        }
+        
+        .face-match-result.success {
+            background: #d4edda;
+            display: block;
+        }
+        
+        .face-match-result.fail {
+            background: #f8d7da;
+            display: block;
+        }
+        
+        .match-score {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #28a745;
+        }
+        
+        .spinner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        
+        .spinner-content {
+            background: white;
+            padding: 2rem 3rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .spinner-content .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: var(--hdfc-blue);
+        }
+        
+        .countdown {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Progress Steps -->
+        <div class="progress-steps">
+            <div class="step completed">
+                <div class="step-circle"><i class="fas fa-check"></i></div>
+                <div class="step-label">Register</div>
+            </div>
+            <div class="step completed">
+                <div class="step-circle"><i class="fas fa-check"></i></div>
+                <div class="step-label">Aadhaar</div>
+            </div>
+            <div class="step completed">
+                <div class="step-circle"><i class="fas fa-check"></i></div>
+                <div class="step-label">PAN</div>
+            </div>
+            <div class="step active">
+                <div class="step-circle">4</div>
+                <div class="step-label">Selfie</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">5</div>
+                <div class="step-label">Review</div>
+            </div>
+        </div>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="main-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-portrait me-2"></i>Live Selfie Capture</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-box">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Identity Verification:</strong> We'll match your live selfie with your Aadhaar photo for security.
+                        </div>
+                        
+                        <!-- Selfie Camera Section -->
+                        <div class="selfie-container" id="selfieContainer">
+                            <video id="videoElement" autoplay playsinline></video>
+                            <img id="capturedImage" alt="Captured Selfie">
+                            <div class="face-overlay" id="faceOverlay"></div>
+                            <div class="countdown" id="countdown">3</div>
+                        </div>
+                        <div class="face-guide" id="faceGuide">Position your face in the circle</div>
+                        
+                        <div class="camera-controls" id="cameraControls">
+                            <button class="btn-capture" id="captureBtn" title="Capture Selfie">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="camera-controls d-none" id="reviewControls">
+                            <button class="btn-retake" id="retakeBtn">
+                                <i class="fas fa-redo me-2"></i>Retake
+                            </button>
+                            <button class="btn-confirm" id="confirmBtn">
+                                <i class="fas fa-check me-2"></i>Submit Selfie
+                            </button>
+                        </div>
+                        
+                        <div class="face-match-result" id="faceMatchResult">
+                            <div class="match-score" id="matchScore">92%</div>
+                            <p class="mb-0"><i class="fas fa-check-circle me-2"></i>Face matched successfully!</p>
+                        </div>
+                        
+                        <div class="tips-list">
+                            <h5><i class="fas fa-lightbulb me-2"></i>Tips for a Good Selfie</h5>
+                            <ul>
+                                <li>Ensure good lighting on your face</li>
+                                <li>Remove glasses, hats, or masks</li>
+                                <li>Look directly at the camera</li>
+                                <li>Keep a neutral expression</li>
+                                <li>Make sure your full face is visible</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <a href="/pan" class="text-muted me-3">
+                                <i class="fas fa-arrow-left me-1"></i>Back to PAN
+                            </a>
+                            <a href="/" class="text-muted">
+                                <i class="fas fa-times me-1"></i>Cancel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div class="spinner-overlay" id="spinnerOverlay">
+        <div class="spinner-content">
+            <div class="spinner-border mb-3"></div>
+            <p class="mb-0">Analyzing face match...</p>
+        </div>
+    </div>
+    
+    <canvas id="canvas" style="display: none;"></canvas>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let stream = null;
+        let capturedImageData = null;
+        
+        // Initialize front camera for selfie
+        async function initCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { 
+                        facingMode: 'user',  // Front camera for selfie
+                        width: { ideal: 720 },
+                        height: { ideal: 720 }
+                    }
+                });
+                document.getElementById('videoElement').srcObject = stream;
+            } catch (err) {
+                console.error('Camera error:', err);
+                alert('Unable to access camera. Please allow camera permission.');
+            }
+        }
+        
+        // Capture with countdown
+        document.getElementById('captureBtn').addEventListener('click', function() {
+            const countdown = document.getElementById('countdown');
+            const captureBtn = document.getElementById('captureBtn');
+            
+            captureBtn.style.display = 'none';
+            countdown.style.display = 'block';
+            
+            let count = 3;
+            countdown.textContent = count;
+            
+            const interval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdown.textContent = count;
+                } else {
+                    clearInterval(interval);
+                    countdown.style.display = 'none';
+                    capturePhoto();
+                }
+            }, 1000);
+        });
+        
+        function capturePhoto() {
+            const video = document.getElementById('videoElement');
+            const canvas = document.getElementById('canvas');
+            const capturedImage = document.getElementById('capturedImage');
+            
+            // Create square crop
+            const size = Math.min(video.videoWidth, video.videoHeight);
+            canvas.width = size;
+            canvas.height = size;
+            
+            const ctx = canvas.getContext('2d');
+            
+            // Center crop and mirror
+            const sx = (video.videoWidth - size) / 2;
+            const sy = (video.videoHeight - size) / 2;
+            
+            ctx.translate(size, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, sx, sy, size, size, 0, 0, size, size);
+            
+            capturedImageData = canvas.toDataURL('image/png');
+            capturedImage.src = capturedImageData;
+            
+            // Switch views
+            video.style.display = 'none';
+            capturedImage.style.display = 'block';
+            document.getElementById('faceOverlay').style.display = 'none';
+            document.getElementById('faceGuide').style.display = 'none';
+            document.getElementById('cameraControls').classList.add('d-none');
+            document.getElementById('reviewControls').classList.remove('d-none');
+        }
+        
+        // Retake photo
+        document.getElementById('retakeBtn').addEventListener('click', function() {
+            const video = document.getElementById('videoElement');
+            const capturedImage = document.getElementById('capturedImage');
+            const captureBtn = document.getElementById('captureBtn');
+            
+            video.style.display = 'block';
+            capturedImage.style.display = 'none';
+            document.getElementById('faceOverlay').style.display = 'block';
+            document.getElementById('faceGuide').style.display = 'block';
+            document.getElementById('cameraControls').classList.remove('d-none');
+            document.getElementById('reviewControls').classList.add('d-none');
+            document.getElementById('faceMatchResult').classList.remove('success');
+            captureBtn.style.display = 'flex';
+            capturedImageData = null;
+        });
+        
+        // Submit selfie
+        document.getElementById('confirmBtn').addEventListener('click', async function() {
+            if (!capturedImageData) {
+                alert('Please capture a selfie first.');
+                return;
+            }
+            
+            const spinner = document.getElementById('spinnerOverlay');
+            const spinnerContent = spinner.querySelector('.spinner-content p');
+            spinner.style.display = 'flex';
+            spinnerContent.textContent = 'Analyzing face match with AI...';
+            
+            try {
+                const response = await fetch('/api/capture/selfie', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        selfie: capturedImageData
+                    })
+                });
+                
+                const data = await response.json();
+                spinner.style.display = 'none';
+                
+                if (data.success) {
+                    // Show face match result
+                    const faceMatchResult = document.getElementById('faceMatchResult');
+                    const matchScore = document.getElementById('matchScore');
+                    
+                    matchScore.textContent = data.face_match_percent;
+                    
+                    // Check if face matched
+                    if (data.face_match) {
+                        faceMatchResult.classList.add('success');
+                        faceMatchResult.innerHTML = `
+                            <div class="match-score" style="color: #28a745;">${data.face_match_percent}</div>
+                            <p class="mb-1"><i class="fas fa-check-circle me-2"></i><strong>Face Matched Successfully!</strong></p>
+                            <small class="text-muted">
+                                ${data.face_details?.method === 'deepface' ? '🤖 Verified using AI (DeepFace)' : 
+                                  data.face_details?.method === 'simulation' ? '⚠️ Simulation mode' : 
+                                  '✅ Verified'}
+                            </small>
+                        `;
+                    } else {
+                        faceMatchResult.classList.add('fail');
+                        faceMatchResult.innerHTML = `
+                            <div class="match-score" style="color: #dc3545;">${data.face_match_percent}</div>
+                            <p class="mb-1"><i class="fas fa-times-circle me-2"></i><strong>Face Match Failed</strong></p>
+                            <small class="text-muted">Your selfie doesn't match the Aadhaar photo. Please try again.</small>
+                        `;
+                        document.getElementById('reviewControls').classList.remove('d-none');
+                        return;
+                    }
+                    
+                    document.getElementById('reviewControls').classList.add('d-none');
+                    
+                    // Redirect after showing result
+                    setTimeout(() => {
+                        window.location.href = data.next_step;
+                    }, 2500);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                spinner.style.display = 'none';
+                console.error('Error:', error);
+                alert('Network error. Please try again.');
+            }
+        });
+        
+        // Initialize
+        initCamera();
+    </script>
+</body>
+</html>

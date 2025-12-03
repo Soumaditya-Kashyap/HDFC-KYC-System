@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - HDFC Bank Digital KYC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --hdfc-blue: #004c8f;
+            --hdfc-red: #ed1c24;
+            --hdfc-light-blue: #e8f4fc;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--hdfc-blue) 0%, #002855 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            max-width: 420px;
+            width: 100%;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .login-header {
+            background: linear-gradient(135deg, var(--hdfc-blue) 0%, #003d73 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+        
+        .login-header img {
+            height: 50px;
+            margin-bottom: 15px;
+        }
+        
+        .login-header h4 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .login-header p {
+            margin: 5px 0 0;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .login-body {
+            padding: 35px;
+        }
+        
+        .form-floating {
+            margin-bottom: 20px;
+        }
+        
+        .form-floating input {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            height: 55px;
+            transition: all 0.3s;
+        }
+        
+        .form-floating input:focus {
+            border-color: var(--hdfc-blue);
+            box-shadow: 0 0 0 3px rgba(0,76,143,0.1);
+        }
+        
+        .form-floating label {
+            color: #666;
+        }
+        
+        .btn-login {
+            background: var(--hdfc-blue);
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .btn-login:hover {
+            background: #003d73;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,76,143,0.3);
+        }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+        }
+        
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e0e0e0;
+        }
+        
+        .divider span {
+            padding: 0 15px;
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .signup-link {
+            text-align: center;
+        }
+        
+        .signup-link a {
+            color: var(--hdfc-blue);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .features-box {
+            background: var(--hdfc-light-blue);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .features-box h6 {
+            color: var(--hdfc-blue);
+            margin-bottom: 10px;
+        }
+        
+        .features-box ul {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 13px;
+            color: #555;
+        }
+        
+        .features-box li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <img src="https://www.hdfcbank.com/content/api/contentstream-id/723fb80a-2dde-42a3-9793-7ae1be57c87f/0594fc29-ef58-4d05-9645-92bea498c498" alt="HDFC Bank">
+                <h4>Digital KYC Portal</h4>
+                <p>Complete your KYC in minutes</p>
+            </div>
+            
+            <div class="login-body">
+                {% if error %}
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <i class="fas fa-exclamation-circle me-2"></i>{{ error }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endif %}
+                
+                <form method="POST" action="/login">
+                    <div class="form-floating">
+                        <input type="email" class="form-control" id="email" name="email" 
+                               placeholder="Email" required value="{{ request.form.get('email', '') }}">
+                        <label for="email"><i class="fas fa-envelope me-2"></i>Email Address</label>
+                    </div>
+                    
+                    <div class="form-floating">
+                        <input type="password" class="form-control" id="password" name="password" 
+                               placeholder="Password" required>
+                        <label for="password"><i class="fas fa-lock me-2"></i>Password</label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-login">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </button>
+                </form>
+                
+                <div class="divider">
+                    <span>New to HDFC Bank?</span>
+                </div>
+                
+                <div class="signup-link">
+                    <a href="/signup"><i class="fas fa-user-plus me-2"></i>Create an Account</a>
+                </div>
+                
+                <div class="features-box">
+                    <h6><i class="fas fa-shield-alt me-2"></i>Secure Digital KYC</h6>
+                    <ul>
+                        <li>Complete KYC from home</li>
+                        <li>Aadhaar & PAN verification</li>
+                        <li>Face recognition technology</li>
+                        <li>100% paperless process</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-3">
+            <small class="text-white-50">
+                © 2024 HDFC Bank Ltd. All rights reserved.
+            </small>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

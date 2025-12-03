@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video KYC - HDFC Digital KYC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --hdfc-blue: #004c8f;
+            --hdfc-red: #ed1c24;
+            --hdfc-light: #f5f7fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--hdfc-blue) 0%, #002855 100%);
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+        
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--hdfc-red) 0%, #c41820 100%);
+            padding: 2rem;
+            color: white;
+            text-align: center;
+        }
+        
+        .card-header h2 {
+            margin: 0;
+            font-weight: 700;
+        }
+        
+        .card-body {
+            padding: 2.5rem;
+        }
+        
+        .alert-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 1.5rem;
+            border-radius: 0 15px 15px 0;
+            margin-bottom: 2rem;
+        }
+        
+        .alert-box h5 {
+            color: #856404;
+            margin-bottom: 0.5rem;
+        }
+        
+        .alert-box p {
+            color: #856404;
+            margin: 0;
+        }
+        
+        .retry-info {
+            background: #f8d7da;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .retry-info h5 {
+            color: #721c24;
+            margin-bottom: 1rem;
+        }
+        
+        .retry-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .retry-item:last-child {
+            border-bottom: none;
+        }
+        
+        .video-container {
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 16/9;
+            margin-bottom: 1.5rem;
+        }
+        
+        #localVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .video-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            text-align: center;
+        }
+        
+        .video-overlay i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .waiting-room {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .waiting-room .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .agent-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #e7f3ff;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+        
+        .agent-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--hdfc-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .btn-video {
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-start {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        
+        .btn-end {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+        }
+        
+        .btn-video:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .session-info {
+            background: var(--hdfc-light);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .session-id {
+            font-family: monospace;
+            font-size: 1.1rem;
+            color: var(--hdfc-blue);
+        }
+        
+        .steps-list {
+            background: #e8f4fd;
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+        
+        .steps-list h5 {
+            color: var(--hdfc-blue);
+            margin-bottom: 1rem;
+        }
+        
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            padding-left: 2rem;
+            position: relative;
+        }
+        
+        .step-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--hdfc-blue);
+        }
+        
+        .call-status {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .call-status.connecting {
+            color: #ffc107;
+        }
+        
+        .call-status.connected {
+            color: #28a745;
+        }
+        
+        .call-status i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .timer {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--hdfc-blue);
+        }
+        
+        .doc-reminder {
+            background: #d4edda;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .controls-panel {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .control-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn.mute {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .control-btn.camera {
+            background: var(--hdfc-blue);
+            color: white;
+        }
+        
+        .control-btn.end-call {
+            background: #dc3545;
+            color: white;
+            width: 70px;
+            height: 70px;
+        }
+        
+        .control-btn:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="main-card">
+                    <div class="card-header">
+                        <i class="fas fa-video fa-2x mb-2"></i>
+                        <h2>Video KYC Verification</h2>
+                        <p class="mb-0 mt-2">Complete your KYC with a live video call</p>
+                    </div>
+                    <div class="card-body">
+                        
+                        <!-- Alert Box -->
+                        <div class="alert-box">
+                            <h5><i class="fas fa-exclamation-triangle me-2"></i>Automated Verification Limit Reached</h5>
+                            <p>Your automated verification attempts have been exhausted. Please complete Video KYC with one of our agents to proceed.</p>
+                        </div>
+                        
+                        <!-- Retry Information -->
+                        {% if retry_info %}
+                        <div class="retry-info">
+                            <h5><i class="fas fa-redo me-2"></i>Verification Attempts</h5>
+                            <div class="retry-item">
+                                <span>Admin Rejections:</span>
+                                <span class="badge bg-danger">{{ retry_info.reject_count }}/3</span>
+                            </div>
+                            <div class="retry-item">
+                                <span>Face Verification Failures:</span>
+                                <span class="badge bg-warning text-dark">{{ retry_info.face_mismatch_count }}/3</span>
+                            </div>
+                            <div class="retry-item">
+                                <span>Document Failures:</span>
+                                <span class="badge bg-secondary">{{ retry_info.doc_fail_count }}/3</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Session Info -->
+                        <div class="session-info">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted">Session ID</small>
+                                    <div class="session-id">{{ video_session.session_id if video_session else 'Generating...' }}</div>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Status</small>
+                                    <div>
+                                        <span class="badge bg-warning">{{ video_session.status|upper if video_session else 'PENDING' }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Video Container -->
+                        <div class="video-container" id="videoContainer">
+                            <video id="localVideo" autoplay playsinline muted></video>
+                            <div class="video-overlay" id="videoOverlay">
+                                <i class="fas fa-video-slash"></i>
+                                <p>Camera is off</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Call Status -->
+                        <div class="call-status" id="callStatus">
+                            <div class="waiting-room" id="waitingRoom">
+                                <i class="fas fa-headset fa-3x text-primary pulse mb-3"></i>
+                                <h4>Waiting for Agent</h4>
+                                <p class="text-muted">An HDFC Bank agent will join shortly...</p>
+                                <div class="timer" id="waitTimer">00:00</div>
+                                
+                                <div class="agent-info" style="display: none;" id="agentInfo">
+                                    <div class="agent-avatar">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div class="text-start">
+                                        <strong>Agent Priya</strong>
+                                        <div class="text-muted small">KYC Verification Officer</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Control Buttons -->
+                        <div class="controls-panel" id="controlsPanel" style="display: none;">
+                            <button class="control-btn mute" id="muteBtn" onclick="toggleMute()">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                            <button class="control-btn end-call" onclick="endCall()">
+                                <i class="fas fa-phone-slash"></i>
+                            </button>
+                            <button class="control-btn camera" id="cameraBtn" onclick="toggleCamera()">
+                                <i class="fas fa-video"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Start Button -->
+                        <div class="text-center mt-4" id="startSection">
+                            <button class="btn-video btn-start" onclick="startVideoKYC()">
+                                <i class="fas fa-video me-2"></i>Start Video KYC
+                            </button>
+                        </div>
+                        
+                        <!-- What to Expect -->
+                        <div class="steps-list mt-4">
+                            <h5><i class="fas fa-list-check me-2"></i>What to Expect</h5>
+                            <div class="step-item">
+                                <div>
+                                    <strong>Identity Verification</strong>
+                                    <p class="text-muted small mb-0">Agent will verify your identity by asking questions</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div>
+                                    <strong>Document Display</strong>
+                                    <p class="text-muted small mb-0">Show your original Aadhaar and PAN card to the camera</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div>
+                                    <strong>Live Photo Capture</strong>
+                                    <p class="text-muted small mb-0">Agent will capture your live photo for verification</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div>
+                                    <strong>OTP Verification</strong>
+                                    <p class="text-muted small mb-0">Confirm OTP sent to your registered mobile</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Document Reminder -->
+                        <div class="doc-reminder">
+                            <i class="fas fa-id-card me-2 text-success"></i>
+                            <strong>Keep Ready:</strong> Original Aadhaar Card, PAN Card, and your registered mobile phone
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <a href="/" class="text-muted">
+                                <i class="fas fa-times me-1"></i>Cancel and Start Over
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let localStream = null;
+        let isMuted = false;
+        let isCameraOn = false;
+        let waitTime = 0;
+        let waitInterval = null;
+        
+        async function startVideoKYC() {
+            try {
+                // Request camera access
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+                    audio: true
+                });
+                
+                const video = document.getElementById('localVideo');
+                video.srcObject = localStream;
+                isCameraOn = true;
+                
+                // Hide overlay
+                document.getElementById('videoOverlay').style.display = 'none';
+                
+                // Hide start button, show controls
+                document.getElementById('startSection').style.display = 'none';
+                document.getElementById('controlsPanel').style.display = 'flex';
+                
+                // Start wait timer
+                startWaitTimer();
+                
+                // Simulate agent joining after random time (demo)
+                setTimeout(() => {
+                    simulateAgentJoin();
+                }, Math.random() * 5000 + 3000);
+                
+            } catch (err) {
+                console.error('Camera error:', err);
+                alert('Unable to access camera. Please allow camera and microphone permissions.');
+            }
+        }
+        
+        function startWaitTimer() {
+            waitTime = 0;
+            waitInterval = setInterval(() => {
+                waitTime++;
+                const mins = Math.floor(waitTime / 60).toString().padStart(2, '0');
+                const secs = (waitTime % 60).toString().padStart(2, '0');
+                document.getElementById('waitTimer').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+        
+        function simulateAgentJoin() {
+            // Stop wait timer
+            clearInterval(waitInterval);
+            
+            // Show agent info
+            document.getElementById('agentInfo').style.display = 'flex';
+            document.getElementById('waitingRoom').innerHTML = `
+                <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                <h4>Agent Connected!</h4>
+                <p class="text-muted">Video KYC session in progress...</p>
+                <div class="timer" id="callTimer">00:00</div>
+                <div class="agent-info mt-3">
+                    <div class="agent-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="text-start">
+                        <strong>Agent Priya Sharma</strong>
+                        <div class="text-muted small">KYC Verification Officer</div>
+                    </div>
+                </div>
+            `;
+            
+            // Start call timer
+            let callTime = 0;
+            setInterval(() => {
+                callTime++;
+                const mins = Math.floor(callTime / 60).toString().padStart(2, '0');
+                const secs = (callTime % 60).toString().padStart(2, '0');
+                document.getElementById('callTimer').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+        
+        function toggleMute() {
+            if (localStream) {
+                const audioTracks = localStream.getAudioTracks();
+                audioTracks.forEach(track => {
+                    track.enabled = !track.enabled;
+                });
+                isMuted = !isMuted;
+                
+                const btn = document.getElementById('muteBtn');
+                btn.innerHTML = isMuted ? 
+                    '<i class="fas fa-microphone-slash"></i>' : 
+                    '<i class="fas fa-microphone"></i>';
+                btn.style.background = isMuted ? '#dc3545' : '#6c757d';
+            }
+        }
+        
+        function toggleCamera() {
+            if (localStream) {
+                const videoTracks = localStream.getVideoTracks();
+                videoTracks.forEach(track => {
+                    track.enabled = !track.enabled;
+                });
+                isCameraOn = !isCameraOn;
+                
+                const btn = document.getElementById('cameraBtn');
+                btn.innerHTML = isCameraOn ? 
+                    '<i class="fas fa-video"></i>' : 
+                    '<i class="fas fa-video-slash"></i>';
+                btn.style.background = isCameraOn ? 'var(--hdfc-blue)' : '#dc3545';
+                
+                document.getElementById('videoOverlay').style.display = isCameraOn ? 'none' : 'block';
+            }
+        }
+        
+        function endCall() {
+            if (confirm('Are you sure you want to end the Video KYC session?')) {
+                if (localStream) {
+                    localStream.getTracks().forEach(track => track.stop());
+                }
+                
+                // In real app, would submit the video KYC result
+                alert('Video KYC session ended. Your application will be reviewed by our team.');
+                window.location.href = '/';
+            }
+        }
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAN Verification - HDFC Digital KYC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --hdfc-blue: #004c8f;
+            --hdfc-red: #ed1c24;
+            --hdfc-light: #f5f7fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--hdfc-blue) 0%, #002855 100%);
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+        
+        .progress-steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            flex: 1;
+            max-width: 120px;
+        }
+        
+        .step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 60%;
+            width: 80%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .step.completed:not(:last-child)::after {
+            background: #28a745;
+        }
+        
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .step.active .step-circle {
+            background: var(--hdfc-red);
+        }
+        
+        .step.completed .step-circle {
+            background: #28a745;
+        }
+        
+        .step-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        
+        .step.active .step-label,
+        .step.completed .step-label {
+            color: white;
+            font-weight: 600;
+        }
+        
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: var(--hdfc-blue);
+            padding: 1.5rem 2rem;
+            color: white;
+        }
+        
+        .card-header h3 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 2rem;
+        }
+        
+        .camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        #videoElement {
+            width: 100%;
+            display: block;
+            /* No mirror transform for document scanning */
+        }
+        
+        #capturedImage {
+            width: 100%;
+            display: none;
+        }
+        
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 3px dashed rgba(255, 255, 255, 0.5);
+            margin: 20px;
+            border-radius: 10px;
+            pointer-events: none;
+        }
+        
+        .camera-guide {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: white;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .camera-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .btn-capture {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: var(--hdfc-red);
+            border: 4px solid white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-capture:hover {
+            transform: scale(1.1);
+        }
+        
+        .btn-capture i {
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .btn-retake, .btn-confirm {
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-retake {
+            background: #6c757d;
+            color: white;
+            border: none;
+        }
+        
+        .btn-confirm {
+            background: #28a745;
+            color: white;
+            border: none;
+        }
+        
+        .manual-entry {
+            background: var(--hdfc-light);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-top: 1.5rem;
+        }
+        
+        .manual-entry h5 {
+            color: var(--hdfc-blue);
+            margin-bottom: 1rem;
+        }
+        
+        .pan-input-container {
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        
+        .pan-input {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 1rem;
+        }
+        
+        .pan-input:focus {
+            border-color: var(--hdfc-blue);
+            outline: none;
+        }
+        
+        .pan-format {
+            text-align: center;
+            margin-top: 0.5rem;
+            color: #666;
+            font-size: 0.85rem;
+        }
+        
+        .pan-format span {
+            font-family: monospace;
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        
+        .validation-status {
+            text-align: center;
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .validation-status.valid {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        
+        .validation-status.invalid {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        
+        .validation-status.warning {
+            background: #fff3cd;
+            color: #856404;
+            display: block;
+        }
+        
+        .btn-verify {
+            background: var(--hdfc-blue);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-verify:hover {
+            background: #003366;
+        }
+        
+        .btn-verify:disabled {
+            background: #ccc;
+        }
+        
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid var(--hdfc-blue);
+            padding: 1rem;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 1.5rem;
+        }
+        
+        .info-box i {
+            color: var(--hdfc-blue);
+        }
+        
+        .pan-breakdown {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .pan-breakdown.show {
+            display: block;
+        }
+        
+        .pan-breakdown table {
+            margin: 0;
+        }
+        
+        .pan-breakdown td {
+            padding: 0.3rem 0.5rem;
+        }
+        
+        .spinner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        
+        .spinner-content {
+            background: white;
+            padding: 2rem 3rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .spinner-content .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: var(--hdfc-blue);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Progress Steps -->
+        <div class="progress-steps">
+            <div class="step completed">
+                <div class="step-circle"><i class="fas fa-check"></i></div>
+                <div class="step-label">Register</div>
+            </div>
+            <div class="step completed">
+                <div class="step-circle"><i class="fas fa-check"></i></div>
+                <div class="step-label">Aadhaar</div>
+            </div>
+            <div class="step active">
+                <div class="step-circle">3</div>
+                <div class="step-label">PAN</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">4</div>
+                <div class="step-label">Selfie</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">5</div>
+                <div class="step-label">Review</div>
+            </div>
+        </div>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="main-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-id-badge me-2"></i>PAN Card Verification</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-box">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>PAN Format:</strong> AAAAA0000A (5 letters, 4 numbers, 1 letter). 
+                            The 5th character should match the first letter of your surname.
+                        </div>
+                        
+                        <!-- Camera Section -->
+                        <div class="camera-container" id="cameraContainer">
+                            <video id="videoElement" autoplay playsinline></video>
+                            <img id="capturedImage" alt="Captured PAN">
+                            <div class="camera-overlay" id="cameraOverlay"></div>
+                            <div class="camera-guide">Align PAN card within the frame</div>
+                        </div>
+                        
+                        <div class="camera-controls" id="cameraControls">
+                            <button class="btn-capture" id="captureBtn" title="Capture">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="camera-controls d-none" id="reviewControls">
+                            <button class="btn-retake" id="retakeBtn">
+                                <i class="fas fa-redo me-2"></i>Retake
+                            </button>
+                            <button class="btn-confirm" id="confirmBtn">
+                                <i class="fas fa-search me-2"></i>Extract with OCR
+                            </button>
+                        </div>
+                        
+                        <!-- OCR Result Section -->
+                        <div id="ocrSection" class="d-none">
+                            <div class="ocr-status" id="ocrStatus" style="text-align:center;padding:0.8rem;border-radius:10px;margin-top:1rem;"></div>
+                            <div class="d-none" id="ocrResult" style="background:#e7f3ff;border:2px solid var(--hdfc-blue);border-radius:10px;padding:1rem;margin-top:1rem;">
+                                <h6 style="color:var(--hdfc-blue);"><i class="fas fa-robot me-2"></i>OCR Extracted Data</h6>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <small class="text-muted">PAN Number:</small>
+                                        <div id="ocrPan" style="font-family:monospace;font-size:1.3rem;font-weight:700;color:#28a745;letter-spacing:2px;">-</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">Confidence:</small>
+                                        <div id="ocrConfidence">-</div>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-6">
+                                        <small class="text-muted">Name:</small>
+                                        <div id="ocrName">-</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">Father's Name:</small>
+                                        <div id="ocrFather">-</div>
+                                    </div>
+                                </div>
+                                <div class="text-center mt-2">
+                                    <button class="btn btn-sm btn-success" id="useOcrBtn">
+                                        <i class="fas fa-check me-1"></i>Use Extracted PAN
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Manual Entry Section -->
+                        <div class="manual-entry">
+                            <h5><i class="fas fa-keyboard me-2"></i>Enter PAN Number</h5>
+                            
+                            <div class="pan-input-container">
+                                <input type="text" class="form-control pan-input" id="panInput" 
+                                       maxlength="10" placeholder="ABCDE1234F">
+                            </div>
+                            
+                            <div class="pan-format">
+                                Format: <span>AAAAA0000A</span>
+                            </div>
+                            
+                            <div class="pan-breakdown" id="panBreakdown">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td><strong>First 3 chars:</strong></td>
+                                        <td id="panFirst3">-</td>
+                                        <td class="text-muted small">Alphabetic series (AAA-ZZZ)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>4th char:</strong></td>
+                                        <td id="pan4th">-</td>
+                                        <td class="text-muted small">Type (P=Person, C=Company, etc.)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>5th char:</strong></td>
+                                        <td id="pan5th">-</td>
+                                        <td class="text-muted small">First letter of surname</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Digits (6-9):</strong></td>
+                                        <td id="panDigits">-</td>
+                                        <td class="text-muted small">Sequential number (0001-9999)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>10th char:</strong></td>
+                                        <td id="pan10th">-</td>
+                                        <td class="text-muted small">Check digit</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            
+                            <div class="validation-status" id="validationStatus"></div>
+                            
+                            <div class="text-center mt-3">
+                                <button class="btn-verify" id="verifyBtn" disabled>
+                                    <i class="fas fa-shield-alt me-2"></i>Verify PAN
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <a href="/aadhaar" class="text-muted me-3">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Aadhaar
+                            </a>
+                            <a href="/" class="text-muted">
+                                <i class="fas fa-times me-1"></i>Cancel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div class="spinner-overlay" id="spinnerOverlay">
+        <div class="spinner-content">
+            <div class="spinner-border mb-3"></div>
+            <p class="mb-0">Verifying PAN...</p>
+        </div>
+    </div>
+    
+    <canvas id="canvas" style="display: none;"></canvas>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let stream = null;
+        let capturedImageData = null;
+        
+        // Initialize camera
+        async function initCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { 
+                        facingMode: 'environment',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                });
+                document.getElementById('videoElement').srcObject = stream;
+            } catch (err) {
+                console.error('Camera error:', err);
+            }
+        }
+        
+        // Capture photo
+        document.getElementById('captureBtn').addEventListener('click', function() {
+            const video = document.getElementById('videoElement');
+            const canvas = document.getElementById('canvas');
+            const capturedImage = document.getElementById('capturedImage');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            const ctx = canvas.getContext('2d');
+            // Don't mirror for document scanning - OCR needs correct text orientation
+            ctx.drawImage(video, 0, 0);
+            
+            capturedImageData = canvas.toDataURL('image/png');
+            capturedImage.src = capturedImageData;
+            
+            video.style.display = 'none';
+            capturedImage.style.display = 'block';
+            document.getElementById('cameraOverlay').style.display = 'none';
+            document.getElementById('cameraControls').classList.add('d-none');
+            document.getElementById('reviewControls').classList.remove('d-none');
+        });
+        
+        // Retake photo
+        document.getElementById('retakeBtn').addEventListener('click', function() {
+            const video = document.getElementById('videoElement');
+            const capturedImage = document.getElementById('capturedImage');
+            
+            video.style.display = 'block';
+            capturedImage.style.display = 'none';
+            document.getElementById('cameraOverlay').style.display = 'block';
+            document.getElementById('cameraControls').classList.remove('d-none');
+            document.getElementById('reviewControls').classList.add('d-none');
+            capturedImageData = null;
+        });
+        
+        // Confirm photo - run OCR extraction
+        document.getElementById('confirmBtn').addEventListener('click', async function() {
+            if (!capturedImageData) {
+                alert('Please capture an image first');
+                return;
+            }
+            
+            const ocrSection = document.getElementById('ocrSection');
+            const ocrStatus = document.getElementById('ocrStatus');
+            const ocrResult = document.getElementById('ocrResult');
+            
+            ocrSection.classList.remove('d-none');
+            ocrStatus.style.background = '#fff3cd';
+            ocrStatus.style.color = '#856404';
+            ocrStatus.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Running OCR extraction...';
+            ocrResult.classList.add('d-none');
+            
+            try {
+                const response = await fetch('/api/ocr/extract', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        image: capturedImageData,
+                        type: 'pan'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.pan_number) {
+                    ocrStatus.style.background = '#d4edda';
+                    ocrStatus.style.color = '#155724';
+                    ocrStatus.innerHTML = '<i class="fas fa-check-circle me-2"></i>OCR extraction successful!';
+                    
+                    ocrResult.classList.remove('d-none');
+                    document.getElementById('ocrPan').textContent = data.pan_number;
+                    document.getElementById('ocrName').textContent = data.name || '-';
+                    document.getElementById('ocrFather').textContent = data.father_name || '-';
+                    
+                    const confidence = data.confidence || 0;
+                    document.getElementById('ocrConfidence').textContent = confidence.toFixed(1) + '%';
+                    
+                    // Store for later use
+                    window.ocrExtractedPan = data.pan_number;
+                } else {
+                    ocrStatus.style.background = '#f8d7da';
+                    ocrStatus.style.color = '#721c24';
+                    ocrStatus.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>' + 
+                        (data.error || 'Could not extract PAN number. Please enter manually.');
+                }
+            } catch (error) {
+                ocrStatus.style.background = '#f8d7da';
+                ocrStatus.style.color = '#721c24';
+                ocrStatus.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>OCR service unavailable. Enter number manually.';
+                console.error('OCR Error:', error);
+            }
+        });
+        
+        // Use OCR extracted number
+        document.getElementById('useOcrBtn')?.addEventListener('click', function() {
+            if (window.ocrExtractedPan) {
+                document.getElementById('panInput').value = window.ocrExtractedPan;
+                validatePanInput(window.ocrExtractedPan);
+                document.getElementById('verifyBtn').focus();
+            }
+        });
+        
+        // PAN input handling
+        const panInput = document.getElementById('panInput');
+        const panBreakdown = document.getElementById('panBreakdown');
+        
+        panInput.addEventListener('input', function() {
+            let value = this.value.toUpperCase();
+            
+            // Format: First 5 letters, then 4 numbers, then 1 letter
+            let formatted = '';
+            for (let i = 0; i < value.length && i < 10; i++) {
+                const char = value[i];
+                if (i < 5) {
+                    if (/[A-Z]/.test(char)) formatted += char;
+                } else if (i < 9) {
+                    if (/[0-9]/.test(char)) formatted += char;
+                } else {
+                    if (/[A-Z]/.test(char)) formatted += char;
+                }
+            }
+            
+            this.value = formatted;
+            validatePanInput(formatted);
+        });
+        
+        function validatePanInput(pan) {
+            const validationStatus = document.getElementById('validationStatus');
+            const verifyBtn = document.getElementById('verifyBtn');
+            
+            if (pan.length > 0) {
+                panBreakdown.classList.add('show');
+                
+                // Update breakdown
+                document.getElementById('panFirst3').textContent = pan.slice(0, 3) || '-';
+                document.getElementById('pan4th').textContent = pan[3] || '-';
+                document.getElementById('pan5th').textContent = pan[4] || '-';
+                document.getElementById('panDigits').textContent = pan.slice(5, 9) || '-';
+                document.getElementById('pan10th').textContent = pan[9] || '-';
+            } else {
+                panBreakdown.classList.remove('show');
+            }
+            
+            if (pan.length === 10) {
+                // Basic format validation
+                if (/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) {
+                    // Check 4th character
+                    const validTypes = ['A', 'B', 'C', 'F', 'G', 'H', 'L', 'J', 'P', 'T', 'K'];
+                    if (validTypes.includes(pan[3])) {
+                        validationStatus.className = 'validation-status valid';
+                        validationStatus.innerHTML = '<i class="fas fa-check-circle me-2"></i>Valid PAN format. Click verify to continue.';
+                        verifyBtn.disabled = false;
+                    } else {
+                        validationStatus.className = 'validation-status warning';
+                        validationStatus.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>4th character should be a valid type code (P for Person, C for Company, etc.)';
+                        verifyBtn.disabled = false; // Still allow verification
+                    }
+                } else {
+                    validationStatus.className = 'validation-status invalid';
+                    validationStatus.innerHTML = '<i class="fas fa-times-circle me-2"></i>Invalid PAN format. Please check and try again.';
+                    verifyBtn.disabled = true;
+                }
+            } else {
+                validationStatus.className = 'validation-status';
+                validationStatus.style.display = 'none';
+                verifyBtn.disabled = true;
+            }
+        }
+        
+        // Verify PAN
+        document.getElementById('verifyBtn').addEventListener('click', async function() {
+            const pan = document.getElementById('panInput').value;
+            const spinner = document.getElementById('spinnerOverlay');
+            
+            spinner.style.display = 'flex';
+            
+            try {
+                const response = await fetch('/api/verify/pan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        pan_number: pan,
+                        image: capturedImageData
+                    })
+                });
+                
+                const data = await response.json();
+                spinner.style.display = 'none';
+                
+                if (data.success) {
+                    alert('✅ ' + data.message + '\nPAN: ' + data.pan_number);
+                    window.location.href = data.next_step;
+                } else {
+                    const validationStatus = document.getElementById('validationStatus');
+                    validationStatus.className = 'validation-status invalid';
+                    validationStatus.innerHTML = '<i class="fas fa-times-circle me-2"></i>' + data.error;
+                }
+            } catch (error) {
+                spinner.style.display = 'none';
+                console.error('Error:', error);
+                alert('Network error. Please try again.');
+            }
+        });
+        
+        // Initialize
+        initCamera();
+    </script>
+</body>
+</html>

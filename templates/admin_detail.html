@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Details - HDFC Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --hdfc-blue: #004c8f;
+            --hdfc-red: #ed1c24;
+            --hdfc-light: #f5f7fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--hdfc-light);
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--hdfc-blue) 0%, #002855 100%);
+            padding: 1rem 2rem;
+        }
+        
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+        }
+        
+        .main-content {
+            padding: 2rem;
+        }
+        
+        .detail-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        
+        .detail-card .card-header {
+            background: var(--hdfc-blue);
+            color: white;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+        }
+        
+        .detail-card .card-body {
+            padding: 1.5rem;
+        }
+        
+        .detail-row {
+            display: flex;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            width: 40%;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .detail-value {
+            width: 60%;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .status-badge {
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+        
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-badge.submitted {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .status-badge.approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-badge.rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-badge.video_kyc_required {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-badge.in_progress {
+            background: #e7f3ff;
+            color: #004085;
+        }
+        
+        .retry-info-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            border-radius: 0 10px 10px 0;
+            margin-top: 1rem;
+        }
+        
+        .retry-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .retry-badge.danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .retry-badge.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .document-preview {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .doc-item {
+            text-align: center;
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            min-width: 150px;
+        }
+        
+        .doc-thumbnail {
+            width: 120px;
+            height: 80px;
+            background: #eee;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            overflow: hidden;
+        }
+        
+        .doc-thumbnail img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+        
+        .doc-thumbnail i {
+            font-size: 2.5rem;
+            color: var(--hdfc-blue);
+        }
+        
+        .doc-label {
+            color: #333;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .doc-number {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .doc-status {
+            font-size: 0.75rem;
+            margin-top: 0.3rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        
+        .btn-action {
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .btn-approve {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-reject {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #ddd;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 5px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--hdfc-blue);
+        }
+        
+        .timeline-item.success::before {
+            background: #28a745;
+        }
+        
+        .timeline-item.warning::before {
+            background: #ffc107;
+        }
+        
+        .timeline-item.error::before, .timeline-item.rejected::before {
+            background: #dc3545;
+        }
+        
+        .timeline-content {
+            background: var(--hdfc-light);
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+        }
+        
+        .timeline-time {
+            font-size: 0.75rem;
+            color: #999;
+        }
+        
+        .verification-icon {
+            font-size: 1.2rem;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+        
+        .face-match-score {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .face-match-score.high { color: #28a745; }
+        .face-match-score.medium { color: #ffc107; }
+        .face-match-score.low { color: #dc3545; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a class="navbar-brand" href="/admin">
+            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+        </a>
+        <div class="d-flex align-items-center">
+            <span class="navbar-text text-white me-3">
+                <i class="fas fa-id-card me-2"></i>Application: {{ application.application_number[:30] if application else 'N/A' }}...
+            </span>
+            <a href="/admin/export/application/{{ application.id }}/pdf" class="btn btn-success btn-sm">
+                <i class="fas fa-file-pdf me-1"></i>Export PDF
+            </a>
+        </div>
+    </nav>
+    
+    <div class="main-content">
+        {% if not application %}
+        <div class="alert alert-danger text-center">
+            <i class="fas fa-exclamation-triangle me-2"></i>Application not found
+            <a href="/admin" class="btn btn-primary ms-3">Return to Dashboard</a>
+        </div>
+        {% else %}
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Application Details -->
+                <div class="detail-card">
+                    <div class="card-header">
+                        <i class="fas fa-user me-2"></i>Application Details
+                    </div>
+                    <div class="card-body">
+                        <div class="detail-row">
+                            <div class="detail-label">Application Number</div>
+                            <div class="detail-value"><code>{{ application.application_number }}</code></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Application ID</div>
+                            <div class="detail-value"><small class="text-muted">{{ application.id }}</small></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Status</div>
+                            <div class="detail-value">
+                                <span class="status-badge {{ application.status }}">
+                                    <i class="fas fa-{% if application.status == 'approved' %}check-circle{% elif application.status == 'rejected' %}times-circle{% elif application.status == 'submitted' %}clock{% else %}hourglass{% endif %} me-1"></i>
+                                    {{ application.status|upper }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Full Name</div>
+                            <div class="detail-value">{{ application.name or 'N/A' }}</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Mobile Number</div>
+                            <div class="detail-value">
+                                <i class="fas fa-phone me-2 text-muted"></i>{{ application.mobile or 'N/A' }}
+                            </div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Email Address</div>
+                            <div class="detail-value">
+                                <i class="fas fa-envelope me-2 text-muted"></i>{{ application.email or 'N/A' }}
+                            </div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Date of Birth</div>
+                            <div class="detail-value">
+                                <i class="fas fa-calendar me-2 text-muted"></i>{{ application.dob or 'N/A' }}
+                            </div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Application Started</div>
+                            <div class="detail-value">{{ application.created_at }}</div>
+                        </div>
+                        {% if application.updated_at %}
+                        <div class="detail-row">
+                            <div class="detail-label">Last Updated</div>
+                            <div class="detail-value">{{ application.updated_at }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Documents -->
+                <div class="detail-card">
+                    <div class="card-header">
+                        <i class="fas fa-file-image me-2"></i>Uploaded Documents ({{ documents|length if documents else 0 }})
+                    </div>
+                    <div class="card-body">
+                        {% if documents and documents|length > 0 %}
+                        <div class="row">
+                            {% for doc in documents %}
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-header bg-light py-2">
+                                        <strong>
+                                        {% if doc.doc_type == 'aadhaar' or doc.document_type == 'aadhaar' %}
+                                            <i class="fas fa-id-card text-primary me-1"></i> Aadhaar Card
+                                        {% elif doc.doc_type == 'pan' or doc.document_type == 'pan' %}
+                                            <i class="fas fa-credit-card text-success me-1"></i> PAN Card
+                                        {% elif doc.doc_type == 'selfie' or doc.document_type == 'selfie' %}
+                                            <i class="fas fa-camera text-info me-1"></i> Selfie
+                                        {% else %}
+                                            <i class="fas fa-file-image me-1"></i> {{ doc.doc_type or doc.document_type }}
+                                        {% endif %}
+                                        </strong>
+                                    </div>
+                                    <div class="card-body p-2 text-center">
+                                        {% set file_path = doc.file_path or '' %}
+                                        {% set clean_path = file_path.replace('\\\\', '/').replace('\\', '/') %}
+                                        {% if clean_path %}
+                                        <a href="/{{ clean_path }}" target="_blank">
+                                            <img src="/{{ clean_path }}" 
+                                                 class="img-fluid rounded" 
+                                                 style="max-height: 180px; object-fit: contain; border: 1px solid #ddd;"
+                                                 alt="{{ doc.doc_type or doc.document_type }}"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="no-image-placeholder" style="display: none; height: 180px; align-items: center; justify-content: center; background: #f8f9fa; border-radius: 5px;">
+                                                <i class="fas fa-image fa-3x text-muted"></i>
+                                            </div>
+                                        </a>
+                                        {% else %}
+                                        <div style="height: 180px; display: flex; align-items: center; justify-content: center; background: #f8f9fa; border-radius: 5px;">
+                                            <i class="fas fa-image fa-3x text-muted"></i>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="card-footer bg-light py-2">
+                                        <small class="text-muted d-block">
+                                            {% if doc.extracted_number or doc.doc_number %}
+                                            <strong>Number:</strong> 
+                                            {% set num = doc.extracted_number or doc.doc_number %}
+                                            {% if (doc.doc_type == 'aadhaar' or doc.document_type == 'aadhaar') and num|length >= 4 %}
+                                                XXXX-XXXX-{{ num[-4:] }}
+                                            {% else %}
+                                                {{ num }}
+                                            {% endif %}
+                                            {% endif %}
+                                        </small>
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>{{ (doc.created_at or doc.uploaded_at or '')[:16] }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="no-data">
+                            <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                            <p>No documents uploaded yet</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                {% if application.status in ['submitted', 'pending'] %}
+                <div class="action-buttons">
+                    <button class="btn-action btn-approve" onclick="approveApp('{{ application.id }}')">
+                        <i class="fas fa-check me-2"></i>Approve Application
+                    </button>
+                    <button class="btn-action btn-reject" onclick="rejectApp('{{ application.id }}')">
+                        <i class="fas fa-times me-2"></i>Reject Application
+                    </button>
+                </div>
+                {% elif application.status == 'approved' %}
+                <div class="alert alert-success text-center">
+                    <i class="fas fa-check-circle me-2"></i>This application has been <strong>APPROVED</strong>
+                </div>
+                {% elif application.status == 'rejected' %}
+                <div class="alert alert-danger text-center">
+                    <i class="fas fa-times-circle me-2"></i>This application has been <strong>REJECTED</strong>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="col-lg-4">
+                <!-- Verification Summary -->
+                <div class="detail-card">
+                    <div class="card-header">
+                        <i class="fas fa-shield-alt me-2"></i>Verification Summary
+                    </div>
+                    <div class="card-body">
+                        {% set aadhaar_verified = false %}
+                        {% set pan_verified = false %}
+                        {% for doc in documents %}
+                            {% if doc.doc_type == 'aadhaar' and doc.verified %}
+                                {% set aadhaar_verified = true %}
+                            {% endif %}
+                            {% if doc.doc_type == 'pan' and doc.verified %}
+                                {% set pan_verified = true %}
+                            {% endif %}
+                        {% endfor %}
+                        
+                        <div class="detail-row">
+                            <div class="detail-label">Aadhaar Card</div>
+                            <div class="detail-value">
+                                {% if aadhaar_verified %}
+                                <i class="fas fa-check-circle text-success verification-icon me-1"></i>
+                                <span class="text-success">Verified</span>
+                                {% else %}
+                                <i class="fas fa-clock text-warning verification-icon me-1"></i>
+                                <span class="text-warning">Pending</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">PAN Card</div>
+                            <div class="detail-value">
+                                {% if pan_verified %}
+                                <i class="fas fa-check-circle text-success verification-icon me-1"></i>
+                                <span class="text-success">Verified</span>
+                                {% else %}
+                                <i class="fas fa-clock text-warning verification-icon me-1"></i>
+                                <span class="text-warning">Pending</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Face Match</div>
+                            <div class="detail-value">
+                                {% if face_verification and face_verification.get('confidence_score') %}
+                                    {% set score = (face_verification.get('confidence_score', 0) * 100)|round|int %}
+                                    <span class="face-match-score {% if score >= 80 %}high{% elif score >= 60 %}medium{% else %}low{% endif %}">
+                                        {{ score }}%
+                                    </span>
+                                    <small class="text-muted d-block">Match Score</small>
+                                {% else %}
+                                <i class="fas fa-clock text-warning verification-icon me-1"></i>
+                                <span class="text-warning">Not Captured</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if face_verification and face_verification.get('verified_at') %}
+                        <div class="detail-row">
+                            <div class="detail-label">Face Verified</div>
+                            <div class="detail-value">
+                                {{ face_verification.get('verified_at', 'N/A')[:16] }}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Retry Information -->
+                        {% if retry_info %}
+                        <div class="retry-info-box mt-3">
+                            <h6 class="mb-2"><i class="fas fa-redo me-2"></i>Retry Information</h6>
+                            <div class="d-flex gap-2 flex-wrap">
+                                {% if retry_info.reject_count > 0 %}
+                                <span class="retry-badge {% if retry_info.reject_count >= 3 %}danger{% else %}warning{% endif %}">
+                                    <i class="fas fa-times-circle me-1"></i>Rejections: {{ retry_info.reject_count }}/3
+                                </span>
+                                {% endif %}
+                                {% if retry_info.face_mismatch_count > 0 %}
+                                <span class="retry-badge {% if retry_info.face_mismatch_count >= 3 %}danger{% else %}warning{% endif %}">
+                                    <i class="fas fa-user-times me-1"></i>Face Fails: {{ retry_info.face_mismatch_count }}/3
+                                </span>
+                                {% endif %}
+                                {% if retry_info.doc_fail_count > 0 %}
+                                <span class="retry-badge {% if retry_info.doc_fail_count >= 3 %}danger{% else %}warning{% endif %}">
+                                    <i class="fas fa-file-excel me-1"></i>Doc Fails: {{ retry_info.doc_fail_count }}/3
+                                </span>
+                                {% endif %}
+                            </div>
+                            {% if retry_info.video_kyc_required %}
+                            <div class="mt-2 text-danger">
+                                <i class="fas fa-video me-1"></i><strong>Video KYC Required</strong>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Video KYC Session -->
+                {% if video_session %}
+                <div class="detail-card">
+                    <div class="card-header" style="background: #ffc107;">
+                        <i class="fas fa-video me-2"></i>Video KYC Session
+                    </div>
+                    <div class="card-body">
+                        <div class="detail-row">
+                            <div class="detail-label">Session ID</div>
+                            <div class="detail-value"><code>{{ video_session.session_id }}</code></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Status</div>
+                            <div class="detail-value text-capitalize">{{ video_session.status }}</div>
+                        </div>
+                        {% if video_session.scheduled_at %}
+                        <div class="detail-row">
+                            <div class="detail-label">Scheduled</div>
+                            <div class="detail-value">{{ video_session.scheduled_at }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Activity Timeline -->
+                <div class="detail-card">
+                    <div class="card-header">
+                        <i class="fas fa-history me-2"></i>Activity Log ({{ verification_logs|length if verification_logs else 0 }})
+                    </div>
+                    <div class="card-body">
+                        {% if verification_logs and verification_logs|length > 0 %}
+                        <div class="timeline">
+                            {% for log in verification_logs %}
+                            <div class="timeline-item {{ log.status }}">
+                                <div class="timeline-content">
+                                    <strong>{{ log.action|replace('_', ' ')|title }}</strong>
+                                    {% if log.details %}
+                                    <div class="small text-muted">{{ log.details[:50] }}{% if log.details|length > 50 %}...{% endif %}</div>
+                                    {% endif %}
+                                    <div class="timeline-time">
+                                        <i class="fas fa-clock me-1"></i>{{ log.created_at[:19] if log.created_at else 'Unknown' }}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="no-data">
+                            <i class="fas fa-stream fa-2x text-muted mb-2"></i>
+                            <p class="mb-0">No activity recorded yet</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="detail-card">
+                    <div class="card-header">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
+                                <i class="fas fa-print me-2"></i>Print Details
+                            </button>
+                            <a href="/admin" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-list me-2"></i>View All Applications
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        async function approveApp(appId) {
+            if (!confirm('Are you sure you want to APPROVE this application?\n\nThis action cannot be undone.')) return;
+            
+            try {
+                const response = await fetch(`/api/admin/approve/${appId}`, { 
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    let msg = '✅ Application approved successfully!';
+                    if (data.email) {
+                        if (data.email.simulated) {
+                            msg += '\n\n📧 Email SIMULATED (SMTP not configured)\nTo send real emails, set SENDER_EMAIL and SENDER_PASSWORD environment variables.';
+                        } else if (data.email.success) {
+                            msg += '\n\n📧 Approval email sent to customer!';
+                        } else {
+                            msg += '\n\n⚠️ Email failed: ' + (data.email.error || 'Unknown');
+                        }
+                    }
+                    alert(msg);
+                    location.reload();
+                } else {
+                    alert('❌ Error: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error(error);
+                alert('❌ Failed to approve application');
+            }
+        }
+        
+        async function rejectApp(appId) {
+            const reason = prompt('Please enter the reason for rejection:');
+            if (!reason || reason.trim() === '') {
+                alert('Rejection reason is required');
+                return;
+            }
+            
+            if (!confirm(`Reject this application?\n\nReason: ${reason}`)) return;
+            
+            try {
+                const response = await fetch(`/api/admin/reject/${appId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reason: reason.trim() })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    let msg = '❌ Application rejected.';
+                    if (data.email) {
+                        if (data.email.simulated) {
+                            msg += '\n\n📧 Email SIMULATED (SMTP not configured)';
+                        } else if (data.email.success) {
+                            msg += '\n\n📧 Rejection email sent to customer.';
+                        }
+                    }
+                    if (data.video_kyc_required) {
+                        msg += '\n\n⚠️ Maximum rejections reached - Video KYC Required';
+                    }
+                    alert(msg);
+                    location.reload();
+                } else {
+                    alert('❌ Error: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error(error);
+                alert('❌ Failed to reject application');
+            }
+        }
+    </script>
+</body>
+</html>

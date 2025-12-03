@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HDFC Bank - Digital KYC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --hdfc-blue: #004c8f;
+            --hdfc-red: #ed1c24;
+            --hdfc-light: #f5f7fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--hdfc-blue) 0%, #002855 100%);
+            min-height: 100vh;
+        }
+        
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 2rem 0;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .brand-header {
+            background: var(--hdfc-blue);
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .brand-header h1 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .brand-header p {
+            color: rgba(255, 255, 255, 0.8);
+            margin: 0;
+        }
+        
+        .content-area {
+            padding: 3rem;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border-radius: 10px;
+            background: var(--hdfc-light);
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-item:hover {
+            transform: translateX(10px);
+        }
+        
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--hdfc-blue);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .feature-icon i {
+            color: white;
+            font-size: 1.3rem;
+        }
+        
+        .feature-text h5 {
+            color: var(--hdfc-blue);
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+        
+        .feature-text p {
+            color: #666;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        
+        .btn-hdfc {
+            background: var(--hdfc-blue);
+            color: white;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-hdfc:hover {
+            background: #003366;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 76, 143, 0.4);
+        }
+        
+        .steps-preview {
+            display: flex;
+            justify-content: space-around;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .step-item {
+            text-align: center;
+            padding: 1rem;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--hdfc-red);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin: 0 auto 0.5rem;
+        }
+        
+        .step-label {
+            color: #666;
+            font-size: 0.85rem;
+        }
+        
+        .admin-link {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            color: var(--hdfc-blue);
+            text-decoration: none;
+            font-weight: 600;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .admin-link:hover {
+            background: var(--hdfc-blue);
+            color: white;
+        }
+        
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2rem;
+            color: #666;
+        }
+        
+        .security-badge i {
+            color: #28a745;
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <section class="hero-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 col-xl-7">
+                    <div class="glass-card">
+                        <div class="brand-header">
+                            <h1><i class="fas fa-university me-2"></i>HDFC Bank</h1>
+                            <p>Digital KYC Verification System</p>
+                        </div>
+                        
+                        <div class="content-area">
+                            <h2 class="text-center mb-4" style="color: var(--hdfc-blue);">
+                                Complete Your KYC in Minutes
+                            </h2>
+                            
+                            <div class="steps-preview">
+                                <div class="step-item">
+                                    <div class="step-number">1</div>
+                                    <div class="step-label">Register</div>
+                                </div>
+                                <div class="step-item">
+                                    <div class="step-number">2</div>
+                                    <div class="step-label">Aadhaar</div>
+                                </div>
+                                <div class="step-item">
+                                    <div class="step-number">3</div>
+                                    <div class="step-label">PAN Card</div>
+                                </div>
+                                <div class="step-item">
+                                    <div class="step-number">4</div>
+                                    <div class="step-label">Selfie</div>
+                                </div>
+                                <div class="step-item">
+                                    <div class="step-number">5</div>
+                                    <div class="step-label">Submit</div>
+                                </div>
+                            </div>
+                            
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-camera"></i>
+                                </div>
+                                <div class="feature-text">
+                                    <h5>Real Camera Capture</h5>
+                                    <p>Use your device camera to capture documents instantly</p>
+                                </div>
+                            </div>
+                            
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-check-double"></i>
+                                </div>
+                                <div class="feature-text">
+                                    <h5>Instant Verification</h5>
+                                    <p>Aadhaar validated with Verhoeff algorithm, PAN with format checks</p>
+                                </div>
+                            </div>
+                            
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-user-shield"></i>
+                                </div>
+                                <div class="feature-text">
+                                    <h5>Face Matching</h5>
+                                    <p>Live selfie matched with document photo for identity verification</p>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center mt-4">
+                                <a href="/signup" class="btn btn-hdfc me-3">
+                                    <i class="fas fa-user-plus me-2"></i>Sign Up
+                                </a>
+                                <a href="/login" class="btn btn-outline-primary" style="padding: 1rem 2.5rem; font-size: 1.1rem; font-weight: 600; border-radius: 50px;">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                                </a>
+                            </div>
+                            
+                            <div class="security-badge">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>256-bit SSL Encrypted | Bank-Grade Security</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <a href="/admin" class="admin-link">
+        <i class="fas fa-cog me-2"></i>Admin Dashboard
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
