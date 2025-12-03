@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Video KYC - HDFC Bank</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --hdfc-blue: #004c8f;
+            --hdfc-red: #ed1c24;
+            --hdfc-light: #f5f7fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--hdfc-blue) 0%, #002855 100%);
+            padding: 1rem 2rem;
+        }
+        
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,0.8) !important;
+        }
+        
+        .nav-link:hover {
+            color: white !important;
+        }
+        
+        .main-container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .schedule-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--hdfc-blue) 0%, #002855 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .card-header h2 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .card-header p {
+            margin: 0.5rem 0 0;
+            opacity: 0.9;
+        }
+        
+        .card-body {
+            padding: 2rem;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid var(--hdfc-blue);
+            padding: 1rem 1.5rem;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 2rem;
+        }
+        
+        .info-box i {
+            color: var(--hdfc-blue);
+            margin-right: 0.5rem;
+        }
+        
+        .date-selector {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+            margin-bottom: 1.5rem;
+        }
+        
+        .date-btn {
+            min-width: 100px;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .date-btn:hover {
+            border-color: var(--hdfc-blue);
+            background: #f0f7ff;
+        }
+        
+        .date-btn.selected {
+            border-color: var(--hdfc-blue);
+            background: var(--hdfc-blue);
+            color: white;
+        }
+        
+        .date-btn .day {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        .date-btn .date {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .date-btn .month {
+            font-size: 0.9rem;
+        }
+        
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .time-slot {
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .time-slot:hover {
+            border-color: var(--hdfc-blue);
+            background: #f0f7ff;
+        }
+        
+        .time-slot.selected {
+            border-color: var(--hdfc-blue);
+            background: var(--hdfc-blue);
+            color: white;
+        }
+        
+        .time-slot.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-schedule {
+            background: linear-gradient(135deg, var(--hdfc-blue) 0%, #0066cc 100%);
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            width: 100%;
+        }
+        
+        .btn-schedule:hover {
+            background: linear-gradient(135deg, #003d73 0%, #004c8f 100%);
+        }
+        
+        .existing-sessions {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .session-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .session-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .session-status.scheduled { background: #fff3cd; color: #856404; }
+        .session-status.waiting { background: #cce5ff; color: #004085; }
+        .session-status.completed { background: #d4edda; color: #155724; }
+        .session-status.cancelled { background: #f8d7da; color: #721c24; }
+        
+        .success-modal .modal-content {
+            border-radius: 20px;
+            text-align: center;
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: #28a745;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 2.5rem;
+        }
+        
+        .meeting-code {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--hdfc-blue);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-university me-2"></i>HDFC Bank
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/dashboard"><i class="fas fa-arrow-left me-1"></i>Back to Dashboard</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="main-container">
+        <div class="schedule-card">
+            <div class="card-header">
+                <i class="fas fa-video fa-2x mb-3"></i>
+                <h2>Schedule Video KYC</h2>
+                <p>Complete your KYC verification with a video call</p>
+            </div>
+            
+            <div class="card-body">
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Why Video KYC?</strong>
+                    <p class="mb-0 mt-1">Video KYC is required when document or face verification needs manual review. An HDFC Bank representative will verify your identity through a short video call.</p>
+                </div>
+                
+                <h5 class="mb-3"><i class="fas fa-calendar-alt me-2 text-primary"></i>Select Date</h5>
+                <div class="date-selector" id="dateSelector">
+                    <!-- Dates will be populated by JavaScript -->
+                </div>
+                
+                <h5 class="mb-3"><i class="fas fa-clock me-2 text-primary"></i>Select Time Slot</h5>
+                <div class="time-slots" id="timeSlots">
+                    <!-- Time slots will be populated by JavaScript -->
+                </div>
+                
+                <div class="selected-slot mb-4" id="selectedSlotDisplay" style="display: none;">
+                    <div class="alert alert-info">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Selected:</strong> <span id="selectedSlotText"></span>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary btn-schedule" id="scheduleBtn" disabled onclick="scheduleSession()">
+                    <i class="fas fa-calendar-check me-2"></i>Confirm Schedule
+                </button>
+                
+                {% if existing_sessions %}
+                <div class="existing-sessions">
+                    <h5><i class="fas fa-history me-2 text-secondary"></i>Your Scheduled Sessions</h5>
+                    {% for session in existing_sessions %}
+                    <div class="session-card">
+                        <div>
+                            <strong>{{ session.scheduled_datetime }}</strong>
+                            <div class="text-muted small">Meeting Code: {{ session.meeting_code }}</div>
+                        </div>
+                        <div>
+                            <span class="session-status {{ session.status }}">{{ session.status|title }}</span>
+                            {% if session.status == 'scheduled' or session.status == 'waiting' %}
+                            <a href="/video-kyc/join/{{ session.session_id }}" class="btn btn-sm btn-success ms-2">
+                                <i class="fas fa-video me-1"></i>Join
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Success Modal -->
+    <div class="modal fade success-modal" id="successModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body p-4">
+                    <div class="success-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h4>Video KYC Scheduled!</h4>
+                    <p class="text-muted">Your session has been scheduled successfully</p>
+                    
+                    <div class="mb-3">
+                        <div class="small text-muted">Meeting Code</div>
+                        <div class="meeting-code" id="meetingCodeDisplay">-</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="small text-muted">Scheduled For</div>
+                        <div class="fw-bold" id="scheduledTimeDisplay">-</div>
+                    </div>
+                    
+                    <div class="alert alert-warning text-start">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <small>Please join the session 5 minutes before the scheduled time. Keep your Aadhaar and PAN card ready.</small>
+                    </div>
+                    
+                    <a href="/dashboard" class="btn btn-primary btn-lg">
+                        <i class="fas fa-home me-2"></i>Go to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const timeSlots = {{ time_slots|tojson|safe }};
+        let selectedDate = null;
+        let selectedSlot = null;
+        
+        // Group slots by date
+        const slotsByDate = {};
+        timeSlots.forEach(slot => {
+            if (!slotsByDate[slot.date]) {
+                slotsByDate[slot.date] = [];
+            }
+            slotsByDate[slot.date].push(slot);
+        });
+        
+        // Populate date buttons
+        function populateDates() {
+            const container = document.getElementById('dateSelector');
+            const dates = Object.keys(slotsByDate);
+            
+            dates.forEach((dateStr, index) => {
+                const date = new Date(dateStr);
+                const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                
+                const btn = document.createElement('div');
+                btn.className = 'date-btn' + (index === 0 ? ' selected' : '');
+                btn.innerHTML = `
+                    <div class="day">${dayNames[date.getDay()]}</div>
+                    <div class="date">${date.getDate()}</div>
+                    <div class="month">${monthNames[date.getMonth()]}</div>
+                `;
+                btn.onclick = () => selectDate(dateStr, btn);
+                container.appendChild(btn);
+                
+                if (index === 0) {
+                    selectedDate = dateStr;
+                    populateTimeSlots(dateStr);
+                }
+            });
+        }
+        
+        function selectDate(dateStr, btn) {
+            document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedDate = dateStr;
+            selectedSlot = null;
+            document.getElementById('scheduleBtn').disabled = true;
+            document.getElementById('selectedSlotDisplay').style.display = 'none';
+            populateTimeSlots(dateStr);
+        }
+        
+        function populateTimeSlots(dateStr) {
+            const container = document.getElementById('timeSlots');
+            container.innerHTML = '';
+            
+            const slots = slotsByDate[dateStr] || [];
+            
+            if (slots.length === 0) {
+                container.innerHTML = '<p class="text-muted">No available slots for this date</p>';
+                return;
+            }
+            
+            slots.forEach(slot => {
+                const time = new Date(`${slot.date}T${slot.time}`);
+                const timeStr = time.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+                
+                const div = document.createElement('div');
+                div.className = 'time-slot';
+                div.textContent = timeStr;
+                div.onclick = () => selectTimeSlot(slot, div);
+                container.appendChild(div);
+            });
+        }
+        
+        function selectTimeSlot(slot, element) {
+            document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedSlot = slot;
+            
+            document.getElementById('scheduleBtn').disabled = false;
+            document.getElementById('selectedSlotDisplay').style.display = 'block';
+            document.getElementById('selectedSlotText').textContent = slot.display;
+        }
+        
+        function scheduleSession() {
+            if (!selectedSlot) return;
+            
+            const btn = document.getElementById('scheduleBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Scheduling...';
+            
+            fetch('/api/video-kyc/schedule', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    scheduled_datetime: selectedSlot.datetime,
+                    application_id: '{{ application_id }}'
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('meetingCodeDisplay').textContent = data.meeting_code;
+                    document.getElementById('scheduledTimeDisplay').textContent = selectedSlot.display;
+                    new bootstrap.Modal(document.getElementById('successModal')).show();
+                } else {
+                    alert('Error: ' + data.error);
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-calendar-check me-2"></i>Confirm Schedule';
+                }
+            })
+            .catch(err => {
+                alert('Error scheduling session');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-calendar-check me-2"></i>Confirm Schedule';
+            });
+        }
+        
+        // Initialize
+        populateDates();
+    </script>
+</body>
+</html>

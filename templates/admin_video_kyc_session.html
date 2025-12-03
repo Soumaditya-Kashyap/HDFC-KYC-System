@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video KYC Session - HDFC Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --hdfc-blue: #004c8f;
+            --hdfc-red: #ed1c24;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .video-container {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            height: 100vh;
+        }
+        
+        .video-area {
+            background: #16213e;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .video-header {
+            background: var(--hdfc-blue);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .meeting-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .meeting-code {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-family: monospace;
+        }
+        
+        .video-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            padding: 1rem;
+        }
+        
+        .video-box {
+            background: #0f0f23;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .video-box video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .video-label {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            background: rgba(0,0,0,0.7);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+        
+        .video-placeholder {
+            text-align: center;
+            color: rgba(255,255,255,0.5);
+        }
+        
+        .video-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .video-controls {
+            background: rgba(0,0,0,0.3);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+        
+        .control-btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .control-btn.primary { background: var(--hdfc-blue); color: white; }
+        .control-btn.success { background: #28a745; color: white; }
+        .control-btn.danger { background: #dc3545; color: white; }
+        .control-btn.secondary { background: rgba(255,255,255,0.1); color: white; }
+        .control-btn.warning { background: #ffc107; color: #333; }
+        
+        .control-btn:hover { transform: scale(1.1); }
+        .control-btn.muted { background: #dc3545 !important; }
+        
+        .sidebar {
+            background: white;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .sidebar-header {
+            background: var(--hdfc-blue);
+            color: white;
+            padding: 1rem 1.5rem;
+        }
+        
+        .sidebar-tabs {
+            display: flex;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .sidebar-tab {
+            flex: 1;
+            padding: 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: none;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .sidebar-tab.active {
+            color: var(--hdfc-blue);
+            border-bottom-color: var(--hdfc-blue);
+            font-weight: 600;
+        }
+        
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+        
+        .tab-pane {
+            display: none;
+        }
+        
+        .tab-pane.active {
+            display: block;
+        }
+        
+        .customer-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .info-value {
+            font-weight: 500;
+        }
+        
+        .document-preview {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .document-preview img {
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+        }
+        
+        .verification-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .verify-btn {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .checklist li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .checklist input[type="checkbox"] {
+            margin-right: 0.75rem;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .action-buttons {
+            padding: 1rem;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+        }
+        
+        .btn-approve {
+            background: #28a745;
+            border: none;
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .btn-reject {
+            background: #dc3545;
+            border: none;
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+        
+        .notes-area {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 0.75rem;
+            resize: none;
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 992px) {
+            .video-container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                max-height: 50vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="video-container">
+        <div class="video-area">
+            <div class="video-header">
+                <div class="meeting-info">
+                    <span><i class="fas fa-video me-2"></i>Video KYC Session</span>
+                    <span class="meeting-code">{{ session.meeting_code }}</span>
+                </div>
+                <div>
+                    <span id="timer" class="me-3">00:00</span>
+                    <span class="badge bg-success" id="statusBadge">Connected</span>
+                </div>
+            </div>
+            
+            <div class="video-grid">
+                <!-- Customer Video -->
+                <div class="video-box">
+                    <div class="video-placeholder" id="customerPlaceholder">
+                        <i class="fas fa-user"></i>
+                        <p>{{ session.user_name or 'Customer' }}</p>
+                    </div>
+                    <video id="remoteVideo" autoplay playsinline style="display: none;"></video>
+                    <div class="video-label">
+                        <i class="fas fa-user me-1"></i>{{ session.user_name or 'Customer' }}
+                    </div>
+                </div>
+                
+                <!-- Admin Video -->
+                <div class="video-box">
+                    <video id="localVideo" autoplay muted playsinline></video>
+                    <div class="video-label">
+                        <i class="fas fa-user-tie me-1"></i>You (Admin)
+                    </div>
+                </div>
+            </div>
+            
+            <div class="video-controls">
+                <button class="control-btn secondary" id="toggleVideo" onclick="toggleVideo()">
+                    <i class="fas fa-video"></i>
+                </button>
+                <button class="control-btn secondary" id="toggleAudio" onclick="toggleAudio()">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <button class="control-btn secondary" onclick="takeScreenshot()">
+                    <i class="fas fa-camera"></i>
+                </button>
+                <button class="control-btn danger" onclick="endCall()">
+                    <i class="fas fa-phone-slash"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h5 class="mb-0"><i class="fas fa-clipboard-check me-2"></i>Verification Panel</h5>
+            </div>
+            
+            <div class="sidebar-tabs">
+                <button class="sidebar-tab active" onclick="showTab('info')">
+                    <i class="fas fa-user me-1"></i>Info
+                </button>
+                <button class="sidebar-tab" onclick="showTab('docs')">
+                    <i class="fas fa-file-alt me-1"></i>Docs
+                </button>
+                <button class="sidebar-tab" onclick="showTab('verify')">
+                    <i class="fas fa-check-circle me-1"></i>Verify
+                </button>
+            </div>
+            
+            <div class="sidebar-content">
+                <!-- Info Tab -->
+                <div class="tab-pane active" id="tab-info">
+                    <div class="customer-info">
+                        <h6><i class="fas fa-user-circle me-2"></i>Customer Information</h6>
+                        <div class="info-row">
+                            <span class="info-label">Name</span>
+                            <span class="info-value">{{ application.full_name if application else session.user_name or 'N/A' }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Email</span>
+                            <span class="info-value">{{ application.email if application else session.user_email or 'N/A' }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Phone</span>
+                            <span class="info-value">{{ application.phone if application else 'N/A' }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Application</span>
+                            <span class="info-value">
+                                {% if application %}
+                                <a href="/admin/application/{{ application.id }}" target="_blank">
+                                    {{ application.application_number[:15] }}...
+                                </a>
+                                {% else %}
+                                N/A
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    {% if application %}
+                    <div class="customer-info">
+                        <h6><i class="fas fa-id-card me-2"></i>Document Status</h6>
+                        <div class="info-row">
+                            <span class="info-label">Aadhaar</span>
+                            <span class="info-value">
+                                {% if application.aadhaar_verified %}
+                                <span class="badge bg-success">Verified</span>
+                                {% else %}
+                                <span class="badge bg-warning">Pending</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">PAN</span>
+                            <span class="info-value">
+                                {% if application.pan_verified %}
+                                <span class="badge bg-success">Verified</span>
+                                {% else %}
+                                <span class="badge bg-warning">Pending</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Face Match</span>
+                            <span class="info-value">
+                                {% if application.face_verified %}
+                                <span class="badge bg-success">Verified</span>
+                                {% else %}
+                                <span class="badge bg-warning">Pending</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Docs Tab -->
+                <div class="tab-pane" id="tab-docs">
+                    {% if documents %}
+                        {% for doc in documents %}
+                        <div class="document-preview">
+                            <h6>
+                                <i class="fas fa-file-image me-2"></i>
+                                {{ doc.doc_type|title|replace('_', ' ') }}
+                            </h6>
+                            <img src="/uploads/{{ doc.doc_type }}/{{ doc.filename }}" alt="{{ doc.doc_type }}" 
+                                 onerror="this.src='https://via.placeholder.com/300x200?text=Document'">
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-file-alt fa-3x mb-2"></i>
+                            <p>No documents uploaded</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Verify Tab -->
+                <div class="tab-pane" id="tab-verify">
+                    <div class="verification-section">
+                        <h6><i class="fas fa-tasks me-2"></i>Verification Checklist</h6>
+                        <ul class="checklist">
+                            <li>
+                                <input type="checkbox" id="check1">
+                                <label for="check1">Customer identity confirmed</label>
+                            </li>
+                            <li>
+                                <input type="checkbox" id="check2">
+                                <label for="check2">Original Aadhaar shown</label>
+                            </li>
+                            <li>
+                                <input type="checkbox" id="check3">
+                                <label for="check3">Original PAN shown</label>
+                            </li>
+                            <li>
+                                <input type="checkbox" id="check4">
+                                <label for="check4">Face matches documents</label>
+                            </li>
+                            <li>
+                                <input type="checkbox" id="check5">
+                                <label for="check5">All questions answered</label>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="verification-section">
+                        <h6><i class="fas fa-comment me-2"></i>Notes</h6>
+                        <textarea class="notes-area" id="verificationNotes" rows="3" 
+                                  placeholder="Add notes about the verification..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-success btn-approve" onclick="approveKYC()">
+                    <i class="fas fa-check-circle me-2"></i>Approve KYC
+                </button>
+                <button class="btn btn-danger btn-reject" onclick="rejectKYC()">
+                    <i class="fas fa-times-circle me-2"></i>Reject KYC
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Reject Reason Modal -->
+    <div class="modal fade" id="rejectModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="fas fa-times-circle me-2"></i>Reject KYC</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Reason for Rejection</label>
+                        <select class="form-select" id="rejectReason">
+                            <option value="">Select a reason...</option>
+                            <option value="Documents not clear">Documents not clear</option>
+                            <option value="Face does not match">Face does not match documents</option>
+                            <option value="Suspected fraud">Suspected fraudulent activity</option>
+                            <option value="Incomplete verification">Unable to complete verification</option>
+                            <option value="Customer not responsive">Customer not responsive</option>
+                            <option value="Other">Other (specify below)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Additional Details</label>
+                        <textarea class="form-control" id="rejectDetails" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmReject()">
+                        <i class="fas fa-times-circle me-1"></i>Confirm Rejection
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const sessionId = '{{ session.session_id }}';
+        let localStream = null;
+        let videoEnabled = true;
+        let audioEnabled = true;
+        let seconds = 0;
+        
+        // Initialize camera
+        async function initCamera() {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 1280, height: 720 },
+                    audio: true
+                });
+                document.getElementById('localVideo').srcObject = localStream;
+            } catch (err) {
+                console.error('Error accessing camera:', err);
+            }
+        }
+        
+        function toggleVideo() {
+            if (localStream) {
+                const track = localStream.getVideoTracks()[0];
+                videoEnabled = !videoEnabled;
+                track.enabled = videoEnabled;
+                const btn = document.getElementById('toggleVideo');
+                btn.innerHTML = videoEnabled ? '<i class="fas fa-video"></i>' : '<i class="fas fa-video-slash"></i>';
+                btn.classList.toggle('muted', !videoEnabled);
+            }
+        }
+        
+        function toggleAudio() {
+            if (localStream) {
+                const track = localStream.getAudioTracks()[0];
+                audioEnabled = !audioEnabled;
+                track.enabled = audioEnabled;
+                const btn = document.getElementById('toggleAudio');
+                btn.innerHTML = audioEnabled ? '<i class="fas fa-microphone"></i>' : '<i class="fas fa-microphone-slash"></i>';
+                btn.classList.toggle('muted', !audioEnabled);
+            }
+        }
+        
+        function showTab(tabName) {
+            document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+        
+        function takeScreenshot() {
+            const video = document.getElementById('localVideo');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            
+            const link = document.createElement('a');
+            link.download = `vkyc_screenshot_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function updateTimer() {
+            seconds++;
+            const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const secs = (seconds % 60).toString().padStart(2, '0');
+            document.getElementById('timer').textContent = `${mins}:${secs}`;
+        }
+        
+        function approveKYC() {
+            const notes = document.getElementById('verificationNotes').value;
+            
+            if (!confirm('Are you sure you want to APPROVE this KYC application?')) {
+                return;
+            }
+            
+            fetch('/api/admin/video-kyc/complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    session_id: sessionId,
+                    result: 'approved',
+                    notes: notes
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('KYC Approved successfully!');
+                    window.location.href = '/admin/video-kyc';
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            });
+        }
+        
+        function rejectKYC() {
+            new bootstrap.Modal(document.getElementById('rejectModal')).show();
+        }
+        
+        function confirmReject() {
+            const reason = document.getElementById('rejectReason').value;
+            const details = document.getElementById('rejectDetails').value;
+            const notes = document.getElementById('verificationNotes').value;
+            
+            if (!reason) {
+                alert('Please select a reason for rejection');
+                return;
+            }
+            
+            const fullReason = reason + (details ? ': ' + details : '');
+            
+            fetch('/api/admin/video-kyc/complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    session_id: sessionId,
+                    result: 'rejected',
+                    notes: notes,
+                    failure_reason: fullReason
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('KYC Rejected');
+                    window.location.href = '/admin/video-kyc';
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            });
+        }
+        
+        function endCall() {
+            if (confirm('End call without completing verification?')) {
+                if (localStream) {
+                    localStream.getTracks().forEach(track => track.stop());
+                }
+                window.location.href = '/admin/video-kyc';
+            }
+        }
+        
+        // Initialize
+        initCamera();
+        setInterval(updateTimer, 1000);
+    </script>
+</body>
+</html>

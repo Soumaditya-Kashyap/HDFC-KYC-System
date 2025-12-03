@@ -77,6 +77,21 @@ except ImportError:
     EXPORT_ENABLED = False
     print("⚠️ Export reports module not available")
 
+# Import Video KYC Module
+try:
+    from video_kyc import (
+        generate_session_id, generate_meeting_code, get_available_time_slots,
+        schedule_video_kyc, get_session_by_id, get_session_by_meeting_code,
+        get_sessions_by_application, get_sessions_by_user, get_pending_sessions,
+        get_all_scheduled_sessions, user_join_session, admin_join_session,
+        complete_session, cancel_session, reschedule_session, get_session_stats
+    )
+    VIDEO_KYC_ENABLED = True
+    print("✅ Video KYC module loaded")
+except ImportError:
+    VIDEO_KYC_ENABLED = False
+    print("⚠️ Video KYC module not available")
+
 app = Flask(__name__)
 app.secret_key = 'hdfc-kyc-secret-key-2024'
 
@@ -1183,6 +1198,342 @@ def api_validate_pan_only():
     result = validate_pan(pan, surname)
     result['is_duplicate'] = is_pan_duplicate(pan)
     return jsonify(result)
+
+
+# ==================== VIDEO KYC ROUTES ====================
+
+@app.route('/video-kyc/schedule')
+@login_required
+def video_kyc_schedule():
+    """Page to schedule a Video KYC session"""
+    if not VIDEO_KYC_ENABLED:
+        return render_template('error.html', error='Video KYC is not available')
+    
+    user_id = session.get('user_id')
+    application_id = session.get('application_id')
+    
+    if not application_id:
+        # Get latest application
+        app_data = get_latest_user_application(user_id)
+        if app_data:
+            application_id = app_data['id']
+    
+    # Get existing sessions for this application
+    existing_sessions = get_sessions_by_application(application_id) if application_id else []
+    
+    # Get available time slots
+    time_slots = get_available_time_slots()
+    
+    return render_template('video_kyc_schedule.html', 
+                          time_slots=time_slots,
+                          existing_sessions=existing_sessions,
+                          application_id=application_id)
+
+
+@app.route('/api/video-kyc/schedule', methods=['POST'])
+@login_required
+def api_schedule_video_kyc():
+    """API to schedule a Video KYC session"""
+    if not VIDEO_KYC_ENABLED:
+        return jsonify({'success': False, 'error': 'Video KYC is not available'})
+    
+    try:
+        data = request.json
+        scheduled_datetime = data.get('scheduled_datetime')
+        application_id = data.get('application_id') or session.get('application_id')
+        
+        if not scheduled_datetime:
+            return jsonify({'success': False, 'error': 'Please select a time slot'})
+        
+        user_id = session.get('user_id')
+        user_name = session.get('user_name')
+        user_email = session.get('user_email')
+        
+        # Get application if not in session
+        if not application_id:
+            app_data = get_latest_user_application(user_id)
+            if app_data:
+                application_id = app_data['id']
+        
+        if not application_id:
+            return jsonify({'success': False, 'error': 'No KYC application found'})
+        
+        # Schedule the session
+        session_data = schedule_video_kyc(
+            application_id=application_id,
+            user_id=user_id,
+            scheduled_datetime=scheduled_datetime,
+            user_name=user_name,
+            user_email=user_email
+        )
+        
+        # Update application status
+        update_kyc_status(application_id, 'video_kyc_scheduled')
+        
+        # Create verification log
+        create_verification_log(
+            application_id=application_id,
+            action='video_kyc_scheduled',
+            status='pending',
+            details=f"Video KYC scheduled for {scheduled_datetime}. Session ID: {session_data['session_id']}"
+        )
+        
+        # Send email notification
+        if EMAIL_ENABLED:
+            try:
+                send_video_kyc_scheduled_email(user_email, user_name, scheduled_datetime, session_data['meeting_code'])
+            except:
+                pass
+        
+        return jsonify({
+            'success': True,
+            'session_id': session_data['session_id'],
+            'meeting_code': session_data['meeting_code'],
+            'scheduled_datetime': scheduled_datetime,
+            'message': 'Video KYC scheduled successfully!'
+        })
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)})
+
+
+@app.route('/video-kyc/join/<session_id>')
+@login_required
+def video_kyc_join(session_id):
+    """User joins the Video KYC session"""
+    if not VIDEO_KYC_ENABLED:
+        return render_template('error.html', error='Video KYC is not available')
+    
+    session_data, error = user_join_session(session_id)
+    
+    if error:
+        return render_template('video_kyc_error.html', error=error, session_id=session_id)
+    
+    return render_template('video_kyc_user.html', session=session_data)
+
+
+@app.route('/video-kyc/room/<meeting_code>')
+def video_kyc_room(meeting_code):
+    """Join Video KYC room by meeting code"""
+    if not VIDEO_KYC_ENABLED:
+        return render_template('error.html', error='Video KYC is not available')
+    
+    session_data = get_session_by_meeting_code(meeting_code)
+    
+    if not session_data:
+        return render_template('video_kyc_error.html', error='Invalid meeting code')
+    
+    # Redirect to appropriate page based on user type
+    if 'user_id' in session:
+        return redirect(url_for('video_kyc_join', session_id=session_data['session_id']))
+    else:
+        return redirect(url_for('login'))
+
+
+@app.route('/api/video-kyc/status/<session_id>')
+def api_video_kyc_status(session_id):
+    """Get session status for polling"""
+    session_data = get_session_by_id(session_id)
+    if not session_data:
+        return jsonify({'success': False, 'error': 'Session not found'})
+    
+    return jsonify({
+        'success': True,
+        'status': session_data['status'],
+        'admin_joined': session_data.get('admin_id') is not None,
+        'admin_name': session_data.get('admin_name')
+    })
+
+
+# ==================== ADMIN VIDEO KYC ROUTES ====================
+
+@app.route('/admin/video-kyc')
+def admin_video_kyc():
+    """Admin Video KYC dashboard"""
+    if not VIDEO_KYC_ENABLED:
+        return render_template('error.html', error='Video KYC is not available')
+    
+    pending_sessions = get_pending_sessions()
+    all_sessions = get_all_scheduled_sessions()
+    stats = get_session_stats()
+    
+    return render_template('admin_video_kyc.html', 
+                          pending_sessions=pending_sessions,
+                          all_sessions=all_sessions,
+                          stats=stats)
+
+
+@app.route('/admin/video-kyc/join/<session_id>')
+def admin_video_kyc_join(session_id):
+    """Admin joins a Video KYC session"""
+    if not VIDEO_KYC_ENABLED:
+        return render_template('error.html', error='Video KYC is not available')
+    
+    # For demo, use a default admin
+    admin_id = 'ADMIN001'
+    admin_name = 'HDFC Admin'
+    
+    session_data, error = admin_join_session(session_id, admin_id, admin_name)
+    
+    if error:
+        return render_template('video_kyc_error.html', error=error, session_id=session_id)
+    
+    # Get application details
+    application = get_application_details(session_data['application_id'])
+    documents = get_documents_by_application(session_data['application_id'])
+    
+    return render_template('admin_video_kyc_session.html', 
+                          session=session_data,
+                          application=application,
+                          documents=documents)
+
+
+@app.route('/api/admin/video-kyc/complete', methods=['POST'])
+def api_admin_complete_video_kyc():
+    """Admin completes a Video KYC session"""
+    if not VIDEO_KYC_ENABLED:
+        return jsonify({'success': False, 'error': 'Video KYC is not available'})
+    
+    try:
+        data = request.json
+        session_id = data.get('session_id')
+        result = data.get('result')  # 'approved', 'rejected', 'reschedule'
+        notes = data.get('notes', '')
+        failure_reason = data.get('failure_reason', '')
+        
+        if not session_id or not result:
+            return jsonify({'success': False, 'error': 'Missing required fields'})
+        
+        session_data, error = complete_session(session_id, result, notes, failure_reason)
+        
+        if error:
+            return jsonify({'success': False, 'error': error})
+        
+        # Update the KYC application status based on result
+        application_id = session_data['application_id']
+        
+        if result == 'approved':
+            update_kyc_status(application_id, 'approved')
+            create_verification_log(
+                application_id=application_id,
+                action='video_kyc_completed',
+                status='success',
+                details=f"Video KYC approved. Notes: {notes}"
+            )
+            
+            # Send approval email
+            if EMAIL_ENABLED and session_data.get('user_email'):
+                try:
+                    send_kyc_approved_email(session_data['user_email'], session_data.get('user_name', 'Customer'))
+                except:
+                    pass
+                    
+        elif result == 'rejected':
+            update_kyc_status(application_id, 'rejected')
+            create_verification_log(
+                application_id=application_id,
+                action='video_kyc_completed',
+                status='rejected',
+                details=f"Video KYC rejected. Reason: {failure_reason}"
+            )
+            
+            # Send rejection email
+            if EMAIL_ENABLED and session_data.get('user_email'):
+                try:
+                    send_kyc_rejected_email(session_data['user_email'], session_data.get('user_name', 'Customer'), failure_reason)
+                except:
+                    pass
+                    
+        elif result == 'reschedule':
+            update_kyc_status(application_id, 'video_kyc_required')
+            create_verification_log(
+                application_id=application_id,
+                action='video_kyc_reschedule',
+                status='pending',
+                details=f"Video KYC needs rescheduling. Reason: {failure_reason}"
+            )
+        
+        return jsonify({
+            'success': True,
+            'message': f'Video KYC session completed with result: {result}',
+            'session': session_data
+        })
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)})
+
+
+@app.route('/api/admin/video-kyc/pending')
+def api_admin_pending_sessions():
+    """Get pending Video KYC sessions for admin"""
+    if not VIDEO_KYC_ENABLED:
+        return jsonify({'success': False, 'error': 'Video KYC is not available'})
+    
+    pending = get_pending_sessions()
+    return jsonify({'success': True, 'sessions': pending})
+
+
+@app.route('/api/video-kyc/cancel', methods=['POST'])
+@login_required
+def api_cancel_video_kyc():
+    """Cancel a scheduled Video KYC session"""
+    if not VIDEO_KYC_ENABLED:
+        return jsonify({'success': False, 'error': 'Video KYC is not available'})
+    
+    try:
+        data = request.json
+        session_id = data.get('session_id')
+        reason = data.get('reason', 'Cancelled by user')
+        
+        session_data, error = cancel_session(session_id, reason)
+        
+        if error:
+            return jsonify({'success': False, 'error': error})
+        
+        return jsonify({'success': True, 'message': 'Session cancelled successfully'})
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)})
+
+
+@app.route('/api/video-kyc/reschedule', methods=['POST'])
+@login_required
+def api_reschedule_video_kyc():
+    """Reschedule a Video KYC session"""
+    if not VIDEO_KYC_ENABLED:
+        return jsonify({'success': False, 'error': 'Video KYC is not available'})
+    
+    try:
+        data = request.json
+        session_id = data.get('session_id')
+        new_datetime = data.get('new_datetime')
+        
+        if not new_datetime:
+            return jsonify({'success': False, 'error': 'Please select a new time slot'})
+        
+        new_session, error = reschedule_session(session_id, new_datetime)
+        
+        if error:
+            return jsonify({'success': False, 'error': error})
+        
+        return jsonify({
+            'success': True,
+            'message': 'Session rescheduled successfully',
+            'new_session': new_session
+        })
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)})
+
+
+@app.route('/api/video-kyc/time-slots')
+def api_video_kyc_time_slots():
+    """Get available time slots for Video KYC"""
+    if not VIDEO_KYC_ENABLED:
+        return jsonify({'success': False, 'error': 'Video KYC is not available'})
+    
+    slots = get_available_time_slots()
+    return jsonify({'success': True, 'slots': slots})
 
 
 if __name__ == '__main__':

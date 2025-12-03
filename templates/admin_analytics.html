@@ -6,7 +6,7 @@
     <title>Analytics Dashboard - HDFC Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
     <style>
         :root {
             --hdfc-blue: #004c8f;
@@ -244,7 +244,7 @@
                 <div class="stat-card">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="stat-value">{{ analytics.total_applications }}</div>
+                            <div class="stat-value">{{ analytics.total_applications|default(0) }}</div>
                             <div class="stat-label">Total Applications</div>
                         </div>
                         <div class="stat-icon blue">
@@ -257,7 +257,7 @@
                 <div class="stat-card">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="stat-value text-success">{{ analytics.approved }}</div>
+                            <div class="stat-value text-success">{{ analytics.approved|default(0) }}</div>
                             <div class="stat-label">Approved</div>
                         </div>
                         <div class="stat-icon green">
@@ -270,7 +270,7 @@
                 <div class="stat-card">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="stat-value text-warning">{{ analytics.pending_review }}</div>
+                            <div class="stat-value text-warning">{{ analytics.pending_review|default(0) }}</div>
                             <div class="stat-label">Pending Review</div>
                         </div>
                         <div class="stat-icon orange">
@@ -283,7 +283,7 @@
                 <div class="stat-card">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="stat-value text-danger">{{ analytics.rejected }}</div>
+                            <div class="stat-value text-danger">{{ analytics.rejected|default(0) }}</div>
                             <div class="stat-label">Rejected</div>
                         </div>
                         <div class="stat-icon red">
@@ -296,7 +296,7 @@
                 <div class="stat-card">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="stat-value text-info">{{ analytics.in_progress }}</div>
+                            <div class="stat-value text-info">{{ analytics.in_progress|default(0) }}</div>
                             <div class="stat-label">In Progress</div>
                         </div>
                         <div class="stat-icon teal">
@@ -309,7 +309,7 @@
                 <div class="stat-card">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="stat-value text-purple">{{ analytics.total_users }}</div>
+                            <div class="stat-value text-purple">{{ analytics.total_users|default(0) }}</div>
                             <div class="stat-label">Registered Users</div>
                         </div>
                         <div class="stat-icon purple">
@@ -350,25 +350,25 @@
                 <div class="row g-3">
                     <div class="col-6">
                         <div class="rate-card">
-                            <div class="rate-value success">{{ analytics.approval_rate }}%</div>
+                            <div class="rate-value success">{{ analytics.approval_rate|default(0) }}%</div>
                             <div class="rate-label">Approval Rate</div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="rate-card">
-                            <div class="rate-value danger">{{ analytics.rejection_rate }}%</div>
+                            <div class="rate-value danger">{{ analytics.rejection_rate|default(0) }}%</div>
                             <div class="rate-label">Rejection Rate</div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="rate-card">
-                            <div class="rate-value info">{{ analytics.completion_rate }}%</div>
+                            <div class="rate-value info">{{ analytics.completion_rate|default(0) }}%</div>
                             <div class="rate-label">Completion Rate</div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="rate-card">
-                            <div class="rate-value warning">{{ analytics.avg_processing_days }}</div>
+                            <div class="rate-value warning">{{ analytics.avg_processing_days|default(0) }}</div>
                             <div class="rate-label">Avg. Days to Process</div>
                         </div>
                     </div>
@@ -380,34 +380,39 @@
                         <i class="fas fa-check-double me-2"></i>Verification Success
                     </div>
                     <div class="chart-body">
-                        {% set total = analytics.total_applications or 1 %}
+                        {% set total = analytics.total_applications|default(1)|int %}
+                        {% if total == 0 %}{% set total = 1 %}{% endif %}
+                        {% set aadhaar_count = analytics.aadhaar_verified|default(0)|int %}
+                        {% set pan_count = analytics.pan_verified|default(0)|int %}
+                        {% set face_count = analytics.face_verified|default(0)|int %}
+                        {% set video_count = analytics.video_kyc_required|default(0)|int %}
                         <div class="verification-bar">
                             <span class="label">Aadhaar</span>
                             <div class="progress progress-thick flex-grow-1">
-                                <div class="progress-bar bg-success" style="width: {{ (analytics.aadhaar_verified / total * 100)|round }}%"></div>
+                                <div class="progress-bar bg-success" style="width: {{ ((aadhaar_count * 100) / total)|int }}%"></div>
                             </div>
-                            <span class="value">{{ analytics.aadhaar_verified }}</span>
+                            <span class="value">{{ aadhaar_count }}</span>
                         </div>
                         <div class="verification-bar">
                             <span class="label">PAN Card</span>
                             <div class="progress progress-thick flex-grow-1">
-                                <div class="progress-bar bg-primary" style="width: {{ (analytics.pan_verified / total * 100)|round }}%"></div>
+                                <div class="progress-bar bg-primary" style="width: {{ ((pan_count * 100) / total)|int }}%"></div>
                             </div>
-                            <span class="value">{{ analytics.pan_verified }}</span>
+                            <span class="value">{{ pan_count }}</span>
                         </div>
                         <div class="verification-bar">
                             <span class="label">Face Match</span>
                             <div class="progress progress-thick flex-grow-1">
-                                <div class="progress-bar bg-info" style="width: {{ (analytics.face_verified / total * 100)|round }}%"></div>
+                                <div class="progress-bar bg-info" style="width: {{ ((face_count * 100) / total)|int }}%"></div>
                             </div>
-                            <span class="value">{{ analytics.face_verified }}</span>
+                            <span class="value">{{ face_count }}</span>
                         </div>
                         <div class="verification-bar">
                             <span class="label">Video KYC</span>
                             <div class="progress progress-thick flex-grow-1">
-                                <div class="progress-bar bg-warning" style="width: {{ (analytics.video_kyc_required / total * 100)|round }}%"></div>
+                                <div class="progress-bar bg-warning" style="width: {{ ((video_count * 100) / total)|int }}%"></div>
                             </div>
-                            <span class="value">{{ analytics.video_kyc_required }}</span>
+                            <span class="value">{{ video_count }}</span>
                         </div>
                     </div>
                 </div>
@@ -420,11 +425,11 @@
                     <div class="chart-body text-center">
                         <div class="row">
                             <div class="col-6">
-                                <div class="stat-value text-primary">{{ analytics.today_applications }}</div>
+                                <div class="stat-value text-primary">{{ analytics.today_applications|default(0) }}</div>
                                 <div class="stat-label">New Applications</div>
                             </div>
                             <div class="col-6">
-                                <div class="stat-value text-success">{{ analytics.today_approved }}</div>
+                                <div class="stat-value text-success">{{ analytics.today_approved|default(0) }}</div>
                                 <div class="stat-label">Approved Today</div>
                             </div>
                         </div>
@@ -458,23 +463,23 @@
                                 <tbody>
                                     {% for log in analytics.recent_activity %}
                                     <tr>
-                                        <td><small>{{ log.created_at[:19] if log.created_at else 'N/A' }}</small></td>
+                                        <td><small>{{ (log.created_at|default('N/A'))[:19] if log.created_at else 'N/A' }}</small></td>
                                         <td>
                                             {% if log.application_number %}
                                             <a href="/admin/application/{{ log.application_id }}">
-                                                <code>{{ log.application_number[:20] }}...</code>
+                                                <code>{{ log.application_number[:20] if log.application_number else '' }}...</code>
                                             </a>
                                             {% else %}
                                             <span class="text-muted">-</span>
                                             {% endif %}
                                         </td>
-                                        <td>{{ log.action|replace('_', ' ')|title }}</td>
+                                        <td>{{ (log.action|default(''))|replace('_', ' ')|title }}</td>
                                         <td>
                                             <span class="badge {% if log.status == 'success' %}bg-success{% elif log.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
-                                                {{ log.status }}
+                                                {{ log.status|default('pending') }}
                                             </span>
                                         </td>
-                                        <td><small class="text-muted">{{ (log.details or '')[:50] }}{% if log.details and log.details|length > 50 %}...{% endif %}</small></td>
+                                        <td><small class="text-muted">{{ (log.details|default(''))[:50] }}{% if log.details and (log.details|length) > 50 %}...{% endif %}</small></td>
                                     </tr>
                                     {% endfor %}
                                 </tbody>
@@ -494,18 +499,18 @@
     
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Daily Applications Chart
-        const dailyData = {{ analytics.daily_applications | tojson }};
-        const labels = dailyData.map(d => d.date);
-        const values = dailyData.map(d => d.count);
+        // Daily Applications Chart - data from Flask
+        const dailyData = {{ analytics.daily_applications|default([])|tojson|safe }};
+        const labels = (Array.isArray(dailyData) && dailyData.length) ? dailyData.map(d => d.date || '') : ['No Data'];
+        const values = (Array.isArray(dailyData) && dailyData.length) ? dailyData.map(d => d.count || 0) : [0];
         
         new Chart(document.getElementById('dailyChart'), {
             type: 'line',
             data: {
-                labels: labels.length ? labels : ['No Data'],
+                labels: labels,
                 datasets: [{
                     label: 'Applications',
-                    data: values.length ? values : [0],
+                    data: values,
                     borderColor: '#004c8f',
                     backgroundColor: 'rgba(0, 76, 143, 0.1)',
                     fill: true,
@@ -528,11 +533,11 @@
             }
         });
         
-        // Status Distribution Chart
-        const statusData = {{ analytics.status_breakdown | tojson }};
-        const statusLabels = statusData.map(d => d.status.replace('_', ' ').toUpperCase());
-        const statusValues = statusData.map(d => d.count);
-        const statusColors = statusData.map(d => {
+        // Status Distribution Chart - data from Flask
+        const statusData = {{ analytics.status_breakdown|default([])|tojson|safe }};
+        const statusLabels = (Array.isArray(statusData) && statusData.length) ? statusData.map(d => (d.status || 'unknown').replace('_', ' ').toUpperCase()) : ['No Data'];
+        const statusValues = (Array.isArray(statusData) && statusData.length) ? statusData.map(d => d.count || 0) : [0];
+        const statusColors = (Array.isArray(statusData) && statusData.length) ? statusData.map(d => {
             switch(d.status) {
                 case 'approved': return '#28a745';
                 case 'rejected': return '#dc3545';
@@ -541,7 +546,7 @@
                 case 'video_kyc_required': return '#6f42c1';
                 default: return '#6c757d';
             }
-        });
+        }) : ['#6c757d'];
         
         new Chart(document.getElementById('statusChart'), {
             type: 'doughnut',
@@ -565,13 +570,13 @@
             }
         });
         
-        // Today's Mini Chart
+        // Today's Mini Chart - data from Flask
         new Chart(document.getElementById('todayChart'), {
             type: 'bar',
             data: {
                 labels: ['New', 'Approved', 'Pending'],
                 datasets: [{
-                    data: [{{ analytics.today_applications }}, {{ analytics.today_approved }}, {{ analytics.pending_review }}],
+                    data: [{{ analytics.today_applications|default(0) }}, {{ analytics.today_approved|default(0) }}, {{ analytics.pending_review|default(0) }}],
                     backgroundColor: ['#004c8f', '#28a745', '#ffc107']
                 }]
             },
